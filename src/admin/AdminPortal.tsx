@@ -42,6 +42,8 @@ import { pricingService, SubscriptionSettings, CurrencyCode, CustomPackage } fro
 import { portalAuthService, RegisteredLeague } from '../services/portalAuthService';
 import { platformStatsService, PlatformStats } from '../services/platformStatsService';
 import { athleticsAudio } from '../services/audioService';
+import { toast } from '../services/toastService';
+import { confirmService } from '../services/confirmService';
 import { LicenseTierCode } from '../types/race';
 
 interface AdminLicenseRecord {
@@ -79,12 +81,12 @@ export const AdminPortal: React.FC = () => {
     });
   }, []);
 
-  const handleDeleteLeague = (id: string, name: string) => {
+  const handleDeleteLeague = async (id: string, name: string) => {
     if (id === 'lg_saida') {
-      alert('لا يمكن حذف رابطة سعيدة (الرابطة الأساسية المعتمدة في النظام).');
+      toast.warning('حذف ممنوع', 'لا يمكن حذف رابطة سعيدة (الرابطة الأساسية المعتمدة في النظام).');
       return;
     }
-    if (window.confirm(`تحذير نهائي: هل أنت متأكد تماماً من حذف "${name}" من قاعدة بيانات المنظومة؟ سيتم إلغاء حساب المشرف الخاص بها فوراً.`)) {
+    if (await confirmService.confirm({ title: 'حذف رابطة نهائي', message: `تحذير نهائي: هل أنت متأكد تماماً من حذف "${name}" من قاعدة بيانات المنظومة؟ سيتم إلغاء حساب المشرف الخاص بها فوراً.`, danger: true, confirmLabel: 'نعم، احذف' })) {
       const ok = portalAuthService.deleteLeague(id);
       if (ok) {
         setLeagueDeleteMsg(`تم حذف "${name}" بنجاح.`);
@@ -575,7 +577,7 @@ export const AdminPortal: React.FC = () => {
   // إنشاء باقة خاصة جديدة
   const handleCreateCustomPackage = () => {
     if (!newPkgName.trim()) {
-      alert('يرجى كتابة اسم الباقة الخاصة.');
+      toast.warning('اسم الباقة مطلوب', 'يرجى كتابة اسم الباقة الخاصة.');
       return;
     }
     const features = newPkgFeaturesText
@@ -604,8 +606,8 @@ export const AdminPortal: React.FC = () => {
   };
 
   // حذف باقة خاصة
-  const handleDeleteCustomPackage = (id: string, name: string) => {
-    if (window.confirm(`هل أنت متأكد من حذف الباقة الخاصة (${name})؟`)) {
+  const handleDeleteCustomPackage = async (id: string, name: string) => {
+    if (await confirmService.confirm({ title: 'حذف باقة خاصة', message: `هل أنت متأكد من حذف الباقة الخاصة (${name})؟`, danger: true, confirmLabel: 'نعم، احذف' })) {
       pricingService.deleteCustomPackage(id);
       setSystemSettings(pricingService.settings);
     }
@@ -643,8 +645,8 @@ export const AdminPortal: React.FC = () => {
   };
 
   // حذف كود من السجل في حالة الخطأ
-  const handleDeleteLicense = (id: string, code: string) => {
-    if (window.confirm(`هل أنت متأكد من حذف الترخيص (${code}) من السجل؟\nيُستخدم هذا الإجراء في حالة الخطأ عند إصدار الكود.`)) {
+  const handleDeleteLicense = async (id: string, code: string) => {
+    if (await confirmService.confirm({ title: 'حذف ترخيص', message: `هل أنت متأكد من حذف الترخيص (${code}) من السجل؟\nيُستخدم هذا الإجراء في حالة الخطأ عند إصدار الكود.`, danger: true, confirmLabel: 'نعم، احذف' })) {
       setLedger(prev => prev.filter(item => item.id !== id));
     }
   };
@@ -1232,7 +1234,7 @@ export const AdminPortal: React.FC = () => {
                               type="button"
                               onClick={() => {
                                 navigator.clipboard.writeText(item.code);
-                                alert(`تم نسخ الكود #${idx + 1}`);
+                                toast.success(`تم نسخ الكود #${idx + 1}`);
                               }}
                               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0"
                               title="نسخ هذا الكود"
@@ -1772,7 +1774,7 @@ export const AdminPortal: React.FC = () => {
                         type="button"
                         onClick={() => {
                           navigator.clipboard.writeText(transferGeneratedVoucher);
-                          alert('تم نسخ كود النقل!');
+                          toast.success('تم نسخ كود النقل!');
                         }}
                         className="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                       >
@@ -1900,7 +1902,7 @@ export const AdminPortal: React.FC = () => {
                               type="button"
                               onClick={() => {
                                 navigator.clipboard.writeText(rec.code);
-                                alert('تم نسخ الكود!');
+                                toast.success('تم نسخ الكود!');
                               }}
                               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                               title="نسخ الكود"
@@ -2451,7 +2453,7 @@ export const AdminPortal: React.FC = () => {
                       {/* زر تصدير النتائج */}
                       <button
                         type="button"
-                        onClick={() => alert(`تقرير تحكيم رسمي IAAF:\nالفائز: أمين بوحفص (الرواق 4)\nالزمن: ${simLeaderTime}s\nحالة الترخيص: Pro Club 1*4 معتمد وموثق.`)}
+                        onClick={() => toast.info('تقرير تحكيم رسمي IAAF', `الفائز: أمين بوحفص (الرواق 4)\nالزمن: ${simLeaderTime}s\nحالة الترخيص: Pro Club 1*4 معتمد وموثق.`)}
                         className="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
                       >
                         <Award className="w-3.5 h-3.5 fill-slate-950" />
@@ -2525,7 +2527,7 @@ export const AdminPortal: React.FC = () => {
                       {/* زر تأكيد جاهزية العدائين */}
                       <button
                         type="button"
-                        onClick={() => alert('تمت مطابقة صدريات العدائين في غرفة النداء بنجاح ونقل القائمة إلى خط البداية!')}
+                        onClick={() => toast.success('مطابقة ناجحة', 'تمت مطابقة صدريات العدائين في غرفة النداء بنجاح ونقل القائمة إلى خط البداية!')}
                         className="w-full py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
                       >
                         <CheckSquare className="w-3.5 h-3.5" />
@@ -2557,8 +2559,8 @@ export const AdminPortal: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm('هل تريد حذف جميع الرابطات التجريبية وإبقاء رابطة سعيدة فقط كمرجع وحيد؟')) {
+                    onClick={async () => {
+                      if (await confirmService.confirm({ title: 'تصفير الرابطات', message: 'هل تريد حذف جميع الرابطات التجريبية وإبقاء رابطة سعيدة فقط كمرجع وحيد؟', danger: true, confirmLabel: 'نعم، احذف' })) {
                         portalAuthService.resetToSaidaOnly();
                         setAllLeagues(portalAuthService.getAllLeagues());
                         setLeagueDeleteMsg('تم تطهير جميع الرابطات التجريبية وإبقاء رابطة سعيدة كمرجع وحيد بنجاح.');
@@ -2769,8 +2771,8 @@ export const AdminPortal: React.FC = () => {
                 <div className="flex items-center justify-between pt-4 border-t border-slate-800">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm('هل تريد تصفير الإحصائيات وإعادتها للقيم الصفرية؟')) {
+                    onClick={async () => {
+                      if (await confirmService.confirm({ title: 'تصفير الإحصائيات', message: 'هل تريد تصفير الإحصائيات وإعادتها للقيم الصفرية؟' })) {
                         platformStatsService.resetStats();
                         setPlatformStats(platformStatsService.getStats());
                       }
@@ -3080,8 +3082,8 @@ export const AdminPortal: React.FC = () => {
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (window.confirm('هل تريد استعادة الأسعار والإعدادات الافتراضية للنظام؟')) {
+                  onClick={async () => {
+                    if (await confirmService.confirm({ title: 'استعادة الافتراضيات', message: 'هل تريد استعادة الأسعار والإعدادات الافتراضية للنظام؟' })) {
                       pricingService.resetSettings();
                       setSystemSettings(pricingService.settings);
                     }

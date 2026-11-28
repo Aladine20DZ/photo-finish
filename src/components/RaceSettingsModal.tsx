@@ -3,6 +3,7 @@ import { X, Save, Sliders, Volume2, Play, Sparkles, Crosshair, Plus, Smartphone,
 import { RaceSettings, Runner } from '../types/race';
 import { CAMERA_PLACEMENT_OPTIONS } from '../services/cameraPlacement';
 import { athleticsAudio } from '../services/audioService';
+import { toast } from '../services/toastService';
 
 interface RaceSettingsModalProps {
   settings: RaceSettings;
@@ -59,7 +60,7 @@ export const RaceSettingsModal: React.FC<RaceSettingsModalProps> = ({
       setTimeout(() => setUploadSuccess(null), 3500);
     } catch (err) {
       console.error('Failed to load audio file', err);
-      alert('تعذر تحميل الملف الصوتي، يرجى التأكد من أنه ملف MP3 أو WAV صالح.');
+      toast.error('تعذر تحميل الملف الصوتي', 'تعذر تحميل الملف الصوتي، يرجى التأكد من أنه ملف MP3 أو WAV صالح.');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';

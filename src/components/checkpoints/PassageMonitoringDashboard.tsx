@@ -24,6 +24,8 @@ import {
 import { checkpointStorage } from '../../services/checkpointStorage';
 import { passageSyncEngine } from '../../services/passageSyncEngine';
 import { CrossCountryResultEngine } from '../../services/crossCountryResultEngine';
+import { toast } from '../../services/toastService';
+import { confirmService } from '../../services/confirmService';
 import { AthletesDatabaseModal } from '../athletics/AthletesDatabaseModal';
 import { ClubsDatabaseModal } from '../athletics/ClubsDatabaseModal';
 
@@ -88,7 +90,7 @@ export const PassageMonitoringDashboard: React.FC<PassageMonitoringDashboardProp
   // انطلاق السباق الرسمي
   const handleStartRace = async () => {
     if (competition.actualStartTime) {
-      if (!confirm('السباق منطلق بالفعل. هل تريد إعادة ضبط توقيت الانطلاق؟')) return;
+      if (!(await confirmService.confirm({ title: 'إعادة ضبط الانطلاق', message: 'السباق منطلق بالفعل. هل تريد إعادة ضبط توقيت الانطلاق؟', danger: true }))) return;
     }
     const updated: AthleticsCompetition = {
       ...competition,
@@ -115,7 +117,7 @@ export const PassageMonitoringDashboard: React.FC<PassageMonitoringDashboardProp
   // تصدير النتائج الرسمية إلى ملف CSV
   const handleExportCsv = () => {
     if (standings.length === 0) {
-      alert('لا توجد نتائج مسجلة للتصدير بعد.');
+      toast.warning('لا شيء للتصدير', 'لا توجد نتائج مسجلة للتصدير بعد.');
       return;
     }
 

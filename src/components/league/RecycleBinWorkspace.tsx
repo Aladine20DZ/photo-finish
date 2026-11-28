@@ -16,6 +16,7 @@ import { competitionsService } from '../../services/competitionsService';
 import { judgesAssignmentService } from '../../services/judgesAssignmentService';
 import { athleteClubStorage } from '../../services/athleteClubStorage';
 import { competitionsBureauService } from '../../services/competitionsBureauService';
+import { confirmService } from '../../services/confirmService';
 
 interface RecycleBinWorkspaceProps {
   leagueId?: string;
@@ -134,7 +135,7 @@ export const RecycleBinWorkspace: React.FC<RecycleBinWorkspaceProps> = ({
 
   // Permanent Delete single item
   const handlePermanentDelete = async (item: RecycleBinItem) => {
-    if (!window.confirm(`تنبيه قطعي: هل أنت متأكد من الحذف النهائي لـ "${item.entityName}"؟ لا يمكن استرجاع هذا السجل إطلاقاً.`)) {
+    if (!(await confirmService.confirm({ title: 'حذف نهائي', message: `تنبيه قطعي: هل أنت متأكد من الحذف النهائي لـ "${item.entityName}"؟ لا يمكن استرجاع هذا السجل إطلاقاً.`, danger: true, confirmLabel: 'نعم، احذف نهائياً' }))) {
       return;
     }
 
@@ -184,7 +185,7 @@ export const RecycleBinWorkspace: React.FC<RecycleBinWorkspaceProps> = ({
   // Bulk Permanent Delete
   const handleBulkPermanentDelete = async () => {
     if (selectedIds.size === 0) return;
-    if (!window.confirm(`تحذير أمني: أنت على وشك الحذف القطعي النهائي لـ (${selectedIds.size}) عناصر من قاعدة البيانات. هل تريد الاستمرار؟`)) {
+    if (!(await confirmService.confirm({ title: 'حذف نهائي جماعي', message: `تحذير أمني: أنت على وشك الحذف القطعي النهائي لـ (${selectedIds.size}) عناصر من قاعدة البيانات. هل تريد الاستمرار؟`, danger: true, confirmLabel: 'نعم، احذف نهائياً' }))) {
       return;
     }
     setIsProcessing(true);
@@ -203,7 +204,7 @@ export const RecycleBinWorkspace: React.FC<RecycleBinWorkspaceProps> = ({
   // Empty Bin
   const handleEmptyBin = async () => {
     if (items.length === 0) return;
-    if (!window.confirm(`⚠️ تحذير نهائي: هل تريد إفراغ سلة المحذوفات بالكامل وحذف كافة العناصر الـ (${items.length}) نهائياً؟`)) {
+    if (!(await confirmService.confirm({ title: 'إفراغ سلة المحذوفات', message: `⚠️ تحذير نهائي: هل تريد إفراغ سلة المحذوفات بالكامل وحذف كافة العناصر الـ (${items.length}) نهائياً؟`, danger: true, confirmLabel: 'نعم، أفرغ' }))) {
       return;
     }
     setIsProcessing(true);

@@ -35,6 +35,7 @@ import {
   FieldAttempt,
   FieldAttemptResult 
 } from '../../types/athletics';
+import { toast } from '../../services/toastService';
 import { smartJudgeWorkspaceService } from '../../services/smartJudgeWorkspaceService';
 import { JudgeAssignment } from '../../services/judgesAssignmentService';
 import { UniversalJudgeFooter } from './UniversalJudgeFooter';
@@ -86,7 +87,7 @@ export const HorizontalJumpsWorkspace: React.FC<HorizontalJumpsWorkspaceProps> =
   const handleSaveCurrentAttempt = async (forcedResultType?: FieldAttemptResult) => {
     if (!canEdit || !currentAthlete) return;
     if (competition.status === 'official') {
-      alert('المسابقة معتمدة ومقفلة رسمياً من طرف رئيس الحكام.');
+      toast.warning('المسابقة مقفلة', 'المسابقة معتمدة ومقفلة رسمياً من طرف رئيس الحكام.');
       return;
     }
 

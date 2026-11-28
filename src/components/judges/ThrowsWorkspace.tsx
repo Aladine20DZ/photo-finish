@@ -33,6 +33,7 @@ import { smartJudgeWorkspaceService } from '../../services/smartJudgeWorkspaceSe
 import { JudgeAssignment } from '../../services/judgesAssignmentService';
 import { UniversalJudgeFooter } from './UniversalJudgeFooter';
 import { AthleticVisualHero } from './AthleticVisualHero';
+import { toast } from '../../services/toastService';
 
 interface ThrowsWorkspaceProps {
   competition: FieldEventCompetition;
@@ -76,7 +77,7 @@ export const ThrowsWorkspace: React.FC<ThrowsWorkspaceProps> = ({
   const handleSaveCurrentAttempt = async (forcedResultType?: FieldAttemptResult) => {
     if (!canEdit || !currentAthlete) return;
     if (competition.status === 'official') {
-      alert('المسابقة معتمدة ومقفلة رسمياً من طرف رئيس الحكام.');
+      toast.warning('المسابقة مقفلة', 'المسابقة معتمدة ومقفلة رسمياً من طرف رئيس الحكام.');
       return;
     }
 

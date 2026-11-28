@@ -39,6 +39,8 @@ import {
 } from '../../services/digitalResultSheetsService';
 import { competitionsService, NationalCompetition } from '../../services/competitionsService';
 import { disciplinesSeedService } from '../../services/disciplinesSeedService';
+import { toast } from '../../services/toastService';
+import { confirmService } from '../../services/confirmService';
 import { Modal } from '../design-system/Modal';
 
 export interface DigitalCompetitionSheetsWorkspaceProps {
@@ -277,13 +279,13 @@ export const DigitalCompetitionSheetsWorkspace: React.FC<DigitalCompetitionSheet
 
   const handleRemoveParticipant = async (rowId: string) => {
     if (!activeSheet) return;
-    if (!window.confirm('هل أنت متأكد من حذف هذا المشارك من القائمة؟')) return;
+    if (!(await confirmService.confirm({ title: 'حذف مشارك', message: 'هل أنت متأكد من حذف هذا المشارك من القائمة؟', danger: true, confirmLabel: 'نعم، احذف' }))) return;
 
     try {
       const updated = await digitalResultSheetsService.removeParticipant(activeSheet.id, rowId);
       setActiveSheet({ ...updated });
     } catch (err: any) {
-      alert(err?.message || 'تعذر الحذف');
+      toast.error('تعذر الحذف', err?.message || 'تعذر الحذف');
     }
   };
 
@@ -294,7 +296,7 @@ export const DigitalCompetitionSheetsWorkspace: React.FC<DigitalCompetitionSheet
       setActiveSheet({ ...approved });
       setShowApproveModal(false);
     } catch (e: any) {
-      alert(e?.message);
+      toast.error('تعذر الاعتماد', e?.message);
     }
   };
 
@@ -315,7 +317,7 @@ export const DigitalCompetitionSheetsWorkspace: React.FC<DigitalCompetitionSheet
       setShowCorrectionModal(false);
       setCorrectionTargetRow(null);
     } catch (err: any) {
-      alert(err?.message);
+      toast.error('تعذر تنفيذ التصحيح', err?.message);
     }
   };
 

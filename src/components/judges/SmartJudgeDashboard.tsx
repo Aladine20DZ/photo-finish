@@ -44,6 +44,7 @@ import {
 } from '../../services/judgesAssignmentService';
 import { NationalCompetition } from '../../services/competitionsService';
 import { smartJudgeWorkspaceService } from '../../services/smartJudgeWorkspaceService';
+import { toast } from '../../services/toastService';
 import { UniversalJudgeFooter } from './UniversalJudgeFooter';
 
 interface SmartJudgeDashboardProps {
@@ -396,7 +397,7 @@ export const SmartJudgeDashboard: React.FC<SmartJudgeDashboardProps> = ({
 
         <button
           type="button"
-          onClick={() => alert('دليل التحكيم الميداني: مساحة عمل مخصصة تتيح للحكم تسجيل المحاولات وفق اللوائح الرسمية للاتحاد الدولي لألعاب القوى (القاعدة 25 للوثب الأفقي والرمي، والقاعدة 26 للوثب العمودي).')}
+          onClick={() => toast.info('دليل التحكيم الميداني', 'دليل التحكيم الميداني: مساحة عمل مخصصة تتيح للحكم تسجيل المحاولات وفق اللوائح الرسمية للاتحاد الدولي لألعاب القوى (القاعدة 25 للوثب الأفقي والرمي، والقاعدة 26 للوثب العمودي).')}
           className="p-3.5 rounded-2xl border bg-[#101D35] border-[#1E293B] text-slate-300 hover:bg-[#1E293B] hover:text-white text-center transition-all flex flex-col items-center gap-1.5"
         >
           <HelpCircle className="w-5 h-5 text-slate-400" />
@@ -535,7 +536,7 @@ export const SmartJudgeDashboard: React.FC<SmartJudgeDashboardProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => alert('جاري تحميل التقرير الرسمي المعتمد...')}
+                onClick={() => toast.info('جاري التحميل', 'جاري تحميل التقرير الرسمي المعتمد...')}
                 className="px-3 py-1.5 rounded-lg bg-[#1677E8] text-white text-xs font-bold hover:bg-[#1260BD]"
               >
                 تحميل PDF
@@ -549,7 +550,7 @@ export const SmartJudgeDashboard: React.FC<SmartJudgeDashboardProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => alert('جاري تحميل التقرير الرسمي المعتمد...')}
+                onClick={() => toast.info('جاري التحميل', 'جاري تحميل التقرير الرسمي المعتمد...')}
                 className="px-3 py-1.5 rounded-lg bg-[#1677E8] text-white text-xs font-bold hover:bg-[#1260BD]"
               >
                 تحميل PDF

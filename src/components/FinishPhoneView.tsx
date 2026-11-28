@@ -5,6 +5,7 @@ import { opticalGateDetector, OpticalLaneResult } from '../services/motionDetect
 import { slitScanEngine } from '../services/slitScanEngine';
 import { athleticsAudio } from '../services/audioService';
 import { burstCaptureService } from '../services/burstCaptureService';
+import { toast } from '../services/toastService';
 import { LaneTapTimingDeck } from './athletics/LaneTapTimingDeck';
 import { getPlacementOption, CAMERA_PLACEMENT_OPTIONS } from '../services/cameraPlacement';
 
@@ -198,7 +199,7 @@ export const FinishPhoneView: React.FC<FinishPhoneViewProps> = ({
         });
         setTorchEnabled(!torchEnabled);
       } else {
-        alert('فلاش الكاميرا غير مدعوم على هذا المتصفح/الجهاز.');
+        toast.warning('فلاش غير مدعوم', 'فلاش الكاميرا غير مدعوم على هذا المتصفح/الجهاز.');
       }
     } catch (e) {
       console.warn('Torch error:', e);

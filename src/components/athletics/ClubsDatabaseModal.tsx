@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { useAthleteStore } from '../../stores/athleteStore';
 import { Club } from '../../types/athletics';
+import { toast } from '../../services/toastService';
+import { confirmService } from '../../services/confirmService';
 
 interface ClubsDatabaseModalProps {
   isOpen: boolean;
@@ -146,11 +148,11 @@ export const ClubsDatabaseModal: React.FC<ClubsDatabaseModalProps> = ({ isOpen, 
   const handleDelete = async (id: string, name: string) => {
     const clubAthletes = athletes.filter((a) => a.clubId === id);
     if (clubAthletes.length > 0) {
-      alert(`لا يمكن حذف النادي (${name}) لوجود (${clubAthletes.length}) عداء مسجل تحت لوائه. يرجى نقل العدائين أولاً.`);
+      toast.warning('حذف ممنوع', `لا يمكن حذف النادي (${name}) لوجود (${clubAthletes.length}) عداء مسجل تحت لوائه. يرجى نقل العدائين أولاً.`);
       return;
     }
 
-    if (window.confirm(`هل أنت متأكد من حذف بطاقة النادي (${name}) نهائياً؟`)) {
+    if (await confirmService.confirm({ title: 'حذف بطاقة النادي', message: `هل أنت متأكد من حذف بطاقة النادي (${name}) نهائياً؟`, danger: true, confirmLabel: 'نعم، احذف' })) {
       await deleteClub(id);
     }
   };

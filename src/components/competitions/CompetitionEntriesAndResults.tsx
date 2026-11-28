@@ -28,6 +28,7 @@ import { Button } from '../design-system/Button';
 import { Badge } from '../design-system/Badge';
 import { Modal } from '../design-system/Modal';
 import * as XLSX from 'xlsx';
+import { toast } from '../../services/toastService';
 
 interface CompetitionEntriesAndResultsProps {
   onBackToHome?: () => void;
@@ -186,7 +187,7 @@ export const CompetitionEntriesAndResults: React.FC<CompetitionEntriesAndResults
           setShowImportExcelModal(false);
         }
       } catch (err) {
-        alert('حدث خطأ أثناء قراءة ملف Excel. يرجى التأكد من توافق الأعمدة.');
+        toast.error('فشل استيراد Excel', 'حدث خطأ أثناء قراءة ملف Excel. يرجى التأكد من توافق الأعمدة.');
       }
     };
     reader.readAsBinaryString(file);

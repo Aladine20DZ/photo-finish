@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Archive, Trash2, Download, X, Trophy, Wind, Ruler, Clock, Image as ImageIcon } from 'lucide-react';
 import { athleticsArchive, formatRaceTime, ArchivedRace } from '../services/archiveService';
+import { confirmService } from '../services/confirmService';
 
 interface ArchiveModalProps {
   onClose: () => void;
@@ -44,7 +45,7 @@ export const ArchiveModal: React.FC<ArchiveModalProps> = ({ onClose }) => {
   };
 
   const handleClearAll = async () => {
-    if (!window.confirm('هل أنت متأكد من مسح الأرشيف بالكامل؟ لا يمكن الرجوع.')) return;
+    if (!(await confirmService.confirm({ title: 'مسح الأرشيف', message: 'هل أنت متأكد من مسح الأرشيف بالكامل؟ لا يمكن الرجوع.', danger: true, confirmLabel: 'نعم، امسح' }))) return;
     await athleticsArchive.clearAll();
     setRaces([]);
     setExpandedId(null);

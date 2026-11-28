@@ -35,6 +35,7 @@ import {
 } from '../../types/athletics';
 import { smartJudgeWorkspaceService } from '../../services/smartJudgeWorkspaceService';
 import { JudgeAssignment } from '../../services/judgesAssignmentService';
+import { toast } from '../../services/toastService';
 import { UniversalJudgeFooter } from './UniversalJudgeFooter';
 import { AthleticVisualHero } from './AthleticVisualHero';
 
@@ -115,13 +116,13 @@ export const VerticalJumpsWorkspace: React.FC<VerticalJumpsWorkspaceProps> = ({
   ) => {
     if (!canEdit) return;
     if (competition.status === 'official') {
-      alert('المسابقة معتمدة ومقفلة رسمياً من طرف رئيس الحكام.');
+      toast.warning('المسابقة مقفلة', 'المسابقة معتمدة ومقفلة رسمياً من طرف رئيس الحكام.');
       return;
     }
 
     const { isEliminated } = checkEliminationStatus(athlete);
     if (isEliminated) {
-      alert(`المتنافس (${athlete.athleteName}) أقصي رسمياً بسبب 3 إخفاقات متتالية.`);
+      toast.warning('إقصاء رسمي', `المتنافس (${athlete.athleteName}) أقصي رسمياً بسبب 3 إخفاقات متتالية.`);
       return;
     }
 

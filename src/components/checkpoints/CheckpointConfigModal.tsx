@@ -16,6 +16,7 @@ import {
   CheckpointType 
 } from '../../types/athletics';
 import { checkpointStorage } from '../../services/checkpointStorage';
+import { toast } from '../../services/toastService';
 
 interface CheckpointConfigModalProps {
   initialCompetition?: AthleticsCompetition;
@@ -63,7 +64,7 @@ export const CheckpointConfigModal: React.FC<CheckpointConfigModalProps> = ({
 
   const handleRemoveCheckpoint = (id: string) => {
     if (checkpoints.length <= 2) {
-      alert('يجب أن تحتوي المنافسة على نقطتي بداية ونهاية على الأقل.');
+      toast.warning('حد أدنى للنقاط', 'يجب أن تحتوي المنافسة على نقطتي بداية ونهاية على الأقل.');
       return;
     }
     setCheckpoints(checkpoints.filter(c => c.id !== id));
@@ -75,7 +76,7 @@ export const CheckpointConfigModal: React.FC<CheckpointConfigModalProps> = ({
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      alert('يرجى تحديد اسم المنافسة');
+      toast.warning('اسم المنافسة مطلوب', 'يرجى تحديد اسم المنافسة');
       return;
     }
 

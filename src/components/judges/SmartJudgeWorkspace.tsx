@@ -27,6 +27,8 @@ import {
 } from '../../services/judgesAssignmentService';
 import { FieldEventCompetition, FieldAthleteScore } from '../../types/athletics';
 import { smartJudgeWorkspaceService } from '../../services/smartJudgeWorkspaceService';
+import { toast } from '../../services/toastService';
+import { confirmService } from '../../services/confirmService';
 import { HorizontalJumpsWorkspace } from './HorizontalJumpsWorkspace';
 import { VerticalJumpsWorkspace } from './VerticalJumpsWorkspace';
 import { ThrowsWorkspace } from './ThrowsWorkspace';
@@ -98,7 +100,7 @@ export const SmartJudgeWorkspace: React.FC<SmartJudgeWorkspaceProps> = ({
 
   const handleCertify = async () => {
     if (!eventComp) return;
-    if (!window.confirm(`هل أنت متأكد من اعتماد نتائج (${assignment.disciplineNameAr}) بصفة رسمية ونهائية؟`)) {
+    if (!(await confirmService.confirm({ title: 'اعتماد النتائج رسمياً', message: `هل أنت متأكد من اعتماد نتائج (${assignment.disciplineNameAr}) بصفة رسمية ونهائية؟`, danger: true, confirmLabel: 'نعم، اعتمد' }))) {
       return;
     }
 
@@ -115,7 +117,7 @@ export const SmartJudgeWorkspace: React.FC<SmartJudgeWorkspaceProps> = ({
         setTimeout(() => setNotification(null), 4000);
       }
     } catch (err: any) {
-      alert(err.message || 'حدث خطأ أثناء الاعتماد.');
+      toast.error('فشل الاعتماد', err.message || 'حدث خطأ أثناء الاعتماد.');
     }
   };
 

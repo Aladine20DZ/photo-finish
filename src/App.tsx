@@ -62,6 +62,7 @@ import {
   syncTabUrl,
   LEAGUE_SUB_TABS,
 } from './routing/routeResolver';
+import { GlobalDialogsHost } from './components/design-system/GlobalDialogsHost';
 
 const DEFAULT_RUNNERS: Runner[] = [
   { id: 1, bib: 101, name: 'يوسف العبدلي', country: 'الجزائر 🇩🇿', lane: 1, color: '#EF4444', finishTime: 0, status: 'OK' },
@@ -1639,6 +1640,8 @@ const AppRoot: React.FC = () => {
   return (
     <ErrorBoundary>
       <LeagueProvider>
+        {/* مضيف الإشعارات وحوار التأكيد الموحد — فوق كل الشاشات (منصة/ميدان/إدارة) */}
+        <GlobalDialogsHost />
         {adminMode ? <AdminGate /> : <App />}
       </LeagueProvider>
     </ErrorBoundary>

@@ -7,6 +7,7 @@ import { useAthleteStore } from '../../stores/athleteStore';
 import { Athlete, AgeCategory, PersonalRecord } from '../../types/athletics';
 import { CategoryEngine, CATEGORY_NAMES_AR } from '../../services/categoryEngine';
 import { AthleteDeduplicationService } from '../../services/athleteDeduplicationService';
+import { confirmService } from '../../services/confirmService';
 
 interface AthletesDatabaseModalProps {
   isOpen: boolean;
@@ -190,7 +191,7 @@ export const AthletesDatabaseModal: React.FC<AthletesDatabaseModalProps> = ({ is
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (window.confirm(`هل أنت متأكد من حذف العداء (${name}) نهائياً من قاعدة البيانات؟`)) {
+    if (await confirmService.confirm({ title: 'حذف عداء', message: `هل أنت متأكد من حذف العداء (${name}) نهائياً من قاعدة البيانات؟`, danger: true, confirmLabel: 'نعم، احذف' })) {
       await deleteAthlete(id);
     }
   };

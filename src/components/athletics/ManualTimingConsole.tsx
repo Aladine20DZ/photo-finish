@@ -27,6 +27,7 @@ import {
   ManualTimingSession 
 } from '../../services/manualTimingService';
 import { athleticsAudio } from '../../services/audioService';
+import { confirmService } from '../../services/confirmService';
 
 interface ManualTimingConsoleProps {
   onClose?: () => void;
@@ -231,9 +232,9 @@ export const ManualTimingConsole: React.FC<ManualTimingConsoleProps> = ({
   }, [handleTriggerSplit, session.status]);
 
   // ═══ 4. إعادة التعيين (Reset) ═══
-  const handleReset = () => {
+  const handleReset = async () => {
     if (session.splits.length > 0) {
-      if (!window.confirm('هل تريد مسح توقيتات السباق الحالية وإعادة تعيين الساعة للصفر؟')) {
+      if (!(await confirmService.confirm({ title: 'إعادة تعيين الساعة', message: 'هل تريد مسح توقيتات السباق الحالية وإعادة تعيين الساعة للصفر؟' }))) {
         return;
       }
     }

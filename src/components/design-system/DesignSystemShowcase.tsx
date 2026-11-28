@@ -30,6 +30,7 @@ import { Card } from './Card';
 import { RankBadge } from './RankBadge';
 import { StatusPill } from './StatusPill';
 import { PageHeader } from './PageHeader';
+import { toast } from '../../services/toastService';
 
 interface SampleRunner {
   bib: number;
@@ -470,7 +471,7 @@ export const DesignSystemShowcase: React.FC = () => {
           title="لا توجد استئنافات أو طعون معلقة"
           description="جميع النتائج المسجلة في البطولة الحالية تمت المصادقة عليها من طرف الحكم العام دون أي اعتراضات."
           actionLabel="عرض سجل النتائج الرسمي"
-          onAction={() => alert('الانتقال إلى سجل النتائج')}
+          onAction={() => toast.info('الانتقال إلى سجل النتائج')}
         />
       </section>
 
