@@ -28,6 +28,7 @@ import {
   VerticalHeightTrial 
 } from '../types/athletics';
 import { syncQueueService } from './syncQueueService';
+import { resultsLifecycleService } from './resultsLifecycleService';
 
 export interface OfflineAttemptQueueItem {
   id: string;
@@ -535,6 +536,23 @@ export class SmartJudgeWorkspaceService {
       actionType: 'CERTIFY_EVENT',
       newValue: 'اعتماد رسمي نهائي ومقفل'
     });
+
+    // المرحلة 5: أثر الاعتماد يُسجّل في سجل دورة الحياة الموحد (صيغة واحدة لكل التخصصات)
+    if (certified) {
+      try {
+        resultsLifecycleService.recordExternalTransition(
+          {
+            kind: 'field_event',
+            id: params.eventCompetitionId,
+            competitionId: params.assignment.competitionId,
+          },
+          'certify',
+          'awaiting_certification',
+          'official_certified',
+          { id: params.chiefJudgeId, name: params.chiefJudgeName, role: 'chief_judge' },
+        );
+      } catch { /* التدقيق الموحد لا يُعطّل الاعتماد الأصلي */ }
+    }
 
     this.notify();
     return certified;
