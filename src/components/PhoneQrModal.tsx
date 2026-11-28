@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PhoneRole } from '../types/race';
 import { athleticsNetwork } from '../services/networkService';
+import { buildFieldRoleUrl } from '../routing/routeResolver';
 
 interface PhoneQrModalProps {
   roomCode: string;
@@ -34,8 +35,7 @@ export const PhoneQrModal: React.FC<PhoneQrModalProps> = ({
 
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
   const sessionToken = athleticsNetwork.sessionToken;
-  const tokenParam = sessionToken ? `&token=${encodeURIComponent(sessionToken)}` : '';
-  const roleUrl = `${currentOrigin}/?role=${selectedRole}&room=${roomCode}${tokenParam}`;
+  const roleUrl = `${currentOrigin}${buildFieldRoleUrl(selectedRole, { room: roomCode, token: sessionToken || undefined })}`;
   const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(roleUrl)}`;
 
   const handleCopy = () => {

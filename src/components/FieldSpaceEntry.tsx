@@ -319,14 +319,8 @@ export const FieldSpaceEntry: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans" dir="rtl">
       <FieldStatusBar isOnline={isOnline} pendingCount={pendingCount} onExit={() => {
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.delete('space');
-          window.history.replaceState({}, '', url.pathname);
-          window.location.href = url.pathname;
-        } catch {
-          window.location.href = window.location.pathname;
-        }
+        // الخروج من فضاء الميدان يعود دائماً إلى الواجهة العامة الجذرية (سواء دخلنا عبر /field أو ?space=field القديم)
+        window.location.href = '/';
       }} />
 
       <main className="max-w-5xl mx-auto w-full px-4 py-8 space-y-8">

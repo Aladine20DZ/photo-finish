@@ -23,6 +23,7 @@ import {
   ClipboardList
 } from 'lucide-react';
 import { athleticsNetwork, ConnectionQuality } from '../services/networkService';
+import { buildFieldRoleUrl } from '../routing/routeResolver';
 import { PhoneRole } from '../types/race';
 import { PhoneQrModal } from './PhoneQrModal';
 
@@ -54,17 +55,15 @@ export const InternetBridgeModal: React.FC<InternetBridgeModalProps> = ({
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const myAddress = athleticsNetwork.myAddress;
   const sessionToken = athleticsNetwork.sessionToken;
-  const tokenParam = sessionToken ? `&token=${encodeURIComponent(sessionToken)}` : '';
-
   const startAddress = `APF-START-${roomCode}`;
   const finishAddress = `APF-FINISH-${roomCode}`;
   const judgeAddress = `APF-JUDGE-${roomCode}`;
   const chambreAddress = `APF-CALLROOM-${roomCode}`;
 
-  const startUrl = `${origin}/?role=start&room=${roomCode}${tokenParam}`;
-  const finishUrl = `${origin}/?role=finish&room=${roomCode}${tokenParam}`;
-  const judgeUrl = `${origin}/?role=judge&room=${roomCode}${tokenParam}`;
-  const chambreUrl = `${origin}/?role=chambre_dappel&room=${roomCode}${tokenParam}`;
+  const startUrl = `${origin}${buildFieldRoleUrl('start', { room: roomCode, token: sessionToken || undefined })}`;
+  const finishUrl = `${origin}${buildFieldRoleUrl('finish', { room: roomCode, token: sessionToken || undefined })}`;
+  const judgeUrl = `${origin}${buildFieldRoleUrl('judge', { room: roomCode, token: sessionToken || undefined })}`;
+  const chambreUrl = `${origin}${buildFieldRoleUrl('chambre_dappel', { room: roomCode, token: sessionToken || undefined })}`;
 
   // تحديث حالة الأجهزة المتصلة وجودة الشبكة بشكل دوري
   useEffect(() => {

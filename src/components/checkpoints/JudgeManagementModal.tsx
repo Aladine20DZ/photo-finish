@@ -11,6 +11,7 @@ import {
 import { AthleticsJudge, AthleticsCompetition, JudgeRole } from '../../types/athletics';
 import { checkpointStorage } from '../../services/checkpointStorage';
 import { passageSyncEngine } from '../../services/passageSyncEngine';
+import { buildFieldRoleUrl } from '../../routing/routeResolver';
 
 interface JudgeManagementModalProps {
   competition: AthleticsCompetition;
@@ -90,7 +91,14 @@ export const JudgeManagementModal: React.FC<JudgeManagementModalProps> = ({
 
   const getJudgeDirectLink = (judge: AthleticsJudge) => {
     const cp = competition.checkpoints.find(c => c.id === judge.assignedCheckpointId);
-    return `${origin}/?role=checkpoint_judge&room=${roomCode}&comp=${competition.id}&cp=${cp?.id || ''}&judge=${judge.id}`;
+    return `${origin}${buildFieldRoleUrl('checkpoint_judge', {
+      room: roomCode,
+      extraParams: {
+        comp: competition.id,
+        cp: cp?.id || '',
+        judge: judge.id,
+      },
+    })}`;
   };
 
   const copyJudgeLink = (judge: AthleticsJudge) => {

@@ -55,6 +55,13 @@ import { SmartJudgeWorkspace } from './components/judges/SmartJudgeWorkspace';
 import { SmartJudgeDashboard } from './components/judges/SmartJudgeDashboard';
 import { judgesAssignmentService, JudgeAssignment, CertifiedJudge } from './services/judgesAssignmentService';
 import { LeagueProvider } from './context/LeagueContext';
+import {
+  parseRoute,
+  canonicalizeUrl,
+  syncRoleUrl,
+  syncTabUrl,
+  LEAGUE_SUB_TABS,
+} from './routing/routeResolver';
 
 const DEFAULT_RUNNERS: Runner[] = [
   { id: 1, bib: 101, name: 'يوسف العبدلي', country: 'الجزائر 🇩🇿', lane: 1, color: '#EF4444', finishTime: 0, status: 'OK' },
@@ -136,23 +143,11 @@ const DEFAULT_SETTINGS: RaceSettings = {
 const getInitialRoleAndRoom = (): { initialRole: PhoneRole; initialRoom: string; initialToken?: string } => {
   try {
     if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const r = params.get('role')?.toLowerCase();
-      const room = params.get('room');
+      const route = parseRoute(window.location);
+      const params = route.params;
       const token = params.get('token');
-      let validRole: PhoneRole = null;
-      if (r === 'start' || r === 'finish' || r === 'judge') {
-        validRole = r;
-      } else if (r === 'chambre' || r === 'chambre_dappel' || r === 'chambre-dappel' || r === 'call_room') {
-        validRole = 'chambre_dappel';
-      } else if (r === 'checkpoint' || r === 'checkpoint_judge' || r === 'cp') {
-        validRole = 'checkpoint_judge';
-      } else if (r === 'athletics_manager' || r === 'manager' || r === 'cross_country' || r === 'athletics') {
-        validRole = 'athletics_manager';
-      } else if (r === 'manual' || r === 'manual_timing' || r === 'timing') {
-        validRole = 'manual_timing';
-      }
-      const validRoom = room ? room.trim().toUpperCase() : 'RACE-2026';
+      const validRole = route.role as PhoneRole;
+      const validRoom = params.get('room') ? params.get('room')!.trim().toUpperCase() : 'RACE-2026';
       if (token) {
         athleticsNetwork.sessionToken = token;
       }
@@ -172,13 +167,10 @@ export const App: React.FC = () => {
   const [leagueSubTab, setLeagueSubTab] = useState<LeagueSubTab>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search);
-        const tab = params.get('tab');
-        const sub = params.get('sub');
-        if (tab === 'planning') return 'planning';
-        if (tab === 'competitions-bureau') return 'competitions-bureau';
-        if (sub && ['overview', 'competitions', 'planning', 'competitions-bureau', 'clubs_athletes', 'judges', 'reports', 'identity', 'records', 'announcements', 'roles_audit'].includes(sub)) {
-          return sub as LeagueSubTab;
+        const route = parseRoute(window.location);
+        const candidate = route.sub || (route.portalTab === 'league' ? null : null);
+        if (candidate && (LEAGUE_SUB_TABS as readonly string[]).includes(candidate)) {
+          return candidate as LeagueSubTab;
         }
       }
     } catch {}
@@ -188,33 +180,12 @@ export const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavTab>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const tab = new URLSearchParams(window.location.search).get('tab');
+        const route = parseRoute(window.location);
         // إعادة توجيه آمنة: مكتب التخطيط ومكتب المنافسات أصبحا مدمجين داخل حساب الرابطة
-        if (tab === 'planning' || tab === 'competitions-bureau') {
-          return 'league';
-        }
-        if (tab === 'judges-office' || tab === 'judges' || tab === 'assignments') {
-          return 'judges-office';
-        }
-        if (tab === 'judge-workspace' || tab === 'workspace') {
-          return 'judge-workspace';
-        }
-        if (tab === 'judge-dashboard' || tab === 'dashboard') {
-          return 'judge-dashboard';
-        }
-        const duty = new URLSearchParams(window.location.search).get('duty') || new URLSearchParams(window.location.search).get('dutyCode');
-        if (duty) {
-          return 'judge-workspace';
-        }
-        if (tab === 'sheets') {
-          return 'sheets';
-        }
-        if (tab === 'entries') {
-          return 'entries';
-        }
-        if (tab === 'league' || tab === 'coach' || tab === 'competition' || tab === 'analytics' || tab === 'admin' || tab === 'design-system' || tab === 'login' || tab === 'competitions' || tab === 'results') {
-          return tab;
-        }
+        if (route.sub && route.portalTab === 'league') return 'league';
+        if (route.fieldTab) return route.fieldTab as NavTab;
+        if (route.isAdminPortal) return 'admin';
+        if (route.portalTab) return route.portalTab as NavTab;
       }
     } catch {}
     return 'public';
@@ -297,35 +268,22 @@ export const App: React.FC = () => {
     return unsub;
   }, []);
 
-  // مزامنة عنوان URL مع الدور والغرفة ورمز الجلسة الحالية دون إعادة تحميل الصفحة
+  // ترحيل الروابط القديمة (query-only) إلى المسارات الكانونية /field/* و /portal/*
+  // دون إعادة تحميل — يُنفَّذ مرة واحدة عند الإقلاع قبل أي مزامنة أخرى للعنوان
   useEffect(() => {
     try {
       if (typeof window !== 'undefined') {
-        const url = new URL(window.location.href);
-        const currentRole = url.searchParams.get('role');
-        const currentRoom = url.searchParams.get('room');
-        const currentToken = url.searchParams.get('token');
-
-        let changed = false;
-        if (role) {
-          if (currentRole !== role) { url.searchParams.set('role', role); changed = true; }
-        } else {
-          if (currentRole) { url.searchParams.delete('role'); changed = true; }
-        }
-        if (currentRoom !== roomCode) {
-          url.searchParams.set('room', roomCode);
-          changed = true;
-        }
-        if (athleticsNetwork.sessionToken && currentToken !== athleticsNetwork.sessionToken) {
-          url.searchParams.set('token', athleticsNetwork.sessionToken);
-          changed = true;
-        }
-
-        if (changed) {
-          window.history.replaceState({}, '', url.toString());
+        const canonical = canonicalizeUrl(window.location.pathname, window.location.search);
+        if (canonical) {
+          window.history.replaceState({}, '', canonical);
         }
       }
-    } catch (e) {}
+    } catch {}
+  }, []);
+
+  // مزامنة عنوان URL مع الدور والغرفة ورمز الجلسة الحالية دون إعادة تحميل الصفحة
+  useEffect(() => {
+    syncRoleUrl(role, roomCode, athleticsNetwork.sessionToken || null);
   }, [role, roomCode]);
 
   // استرجاع القوائم والسلاسل من التخزين المحلي
@@ -1118,8 +1076,7 @@ export const App: React.FC = () => {
   // فضاء كامل بلا NavShell، بنمطي دخول: كود المهمة الرسمي / العمل المستقل المعزول
   const [fieldSpace] = useState<boolean>(() => {
     try {
-      const p = new URLSearchParams(window.location.search);
-      return p.get('space') === 'field' || p.get('space') === 'judging';
+      return parseRoute(window.location).fieldSpace;
     } catch {
       return false;
     }
@@ -1178,21 +1135,11 @@ export const App: React.FC = () => {
             if (tab === 'planning' || tab === 'competitions-bureau') {
               setLeagueSubTab(tab);
               setCurrentTab('league');
-              try {
-                const url = new URL(window.location.href);
-                url.searchParams.set('tab', 'league');
-                url.searchParams.set('sub', tab);
-                window.history.replaceState({}, '', url.toString());
-              } catch {}
+              syncTabUrl('league', tab);
               return;
             }
             setCurrentTab(tab);
-            try {
-              const url = new URL(window.location.href);
-              url.searchParams.set('tab', tab);
-              url.searchParams.delete('sub');
-              window.history.replaceState({}, '', url.toString());
-            } catch {}
+            syncTabUrl(tab);
           }}
         />
       )}
@@ -1683,11 +1630,11 @@ export const App: React.FC = () => {
   );
 };
 
-// ═══ الجذر: يوجه إلى ADMIN SUITE عند وجود ?admin في الرابط ═══
-// مثال: https://<domain>/?admin → بوابة رمز المدير → لوحة التراخيص
+// ═══ الجذر: يوجه إلى ADMIN SUITE عند المسار الكانوني /portal/admin أو ?admin القديم ═══
+// مثال: https://<domain>/portal/admin أو https://<domain>/?admin → بوابة رمز المدير → لوحة التراخيص
 const AppRoot: React.FC = () => {
   const [adminMode] = useState<boolean>(() => {
-    try { return new URLSearchParams(window.location.search).has('admin'); } catch { return false; }
+    try { return parseRoute(window.location).isAdminPortal; } catch { return false; }
   });
   return (
     <ErrorBoundary>

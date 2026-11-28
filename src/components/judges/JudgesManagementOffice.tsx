@@ -42,6 +42,7 @@ import {
 } from '../../services/judgesAssignmentService';
 import { competitionsService, NationalCompetition } from '../../services/competitionsService';
 import { disciplinesSeedService } from '../../services/disciplinesSeedService';
+import { buildFieldDutyUrl } from '../../routing/routeResolver';
 import { JudgeRosterPrintView } from './JudgeRosterPrintView';
 import { Button } from '../design-system/Button';
 import { Badge } from '../design-system/Badge';
@@ -1221,12 +1222,12 @@ export const JudgesManagementOffice: React.FC = () => {
             {/* Direct Link */}
             <div className="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
               <span className="font-mono text-slate-400 truncate text-left dir-ltr">
-                {typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}?duty=${selectedAssignmentForQr.dutyCode}` : `?duty=${selectedAssignmentForQr.dutyCode}`}
+                {typeof window !== 'undefined' ? `${window.location.origin}${buildFieldDutyUrl(selectedAssignmentForQr.dutyCode)}` : buildFieldDutyUrl(selectedAssignmentForQr.dutyCode)}
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  const url = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}?duty=${selectedAssignmentForQr.dutyCode}` : `?duty=${selectedAssignmentForQr.dutyCode}`;
+                  const url = typeof window !== 'undefined' ? `${window.location.origin}${buildFieldDutyUrl(selectedAssignmentForQr.dutyCode)}` : buildFieldDutyUrl(selectedAssignmentForQr.dutyCode);
                   handleCopy(url);
                 }}
                 className="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold flex items-center gap-1 shrink-0"
@@ -1241,8 +1242,7 @@ export const JudgesManagementOffice: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  const url = `?duty=${selectedAssignmentForQr.dutyCode}`;
-                  window.location.href = url;
+                  window.location.href = buildFieldDutyUrl(selectedAssignmentForQr.dutyCode);
                 }}
                 className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-amber-950/50"
               >
