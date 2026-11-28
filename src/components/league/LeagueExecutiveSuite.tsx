@@ -43,7 +43,8 @@ import {
   Flame,
   CheckSquare,
   RefreshCw,
-  Edit2
+  Edit2,
+  CalendarDays
 } from 'lucide-react';
 import { portalAuthService, RegisteredLeague, PortalSession } from '../../services/portalAuthService';
 import { competitionsService, NationalCompetition } from '../../services/competitionsService';
@@ -51,6 +52,8 @@ import { unifiedExportService, UnifiedExportPayload } from '../../services/unifi
 import { PlanningBureauWorkspace } from '../planning/PlanningBureauWorkspace';
 import { CompetitionsBureauWorkspace } from '../competitions/CompetitionsBureauWorkspace';
 import { JudgesManagementOffice } from '../judges/JudgesManagementOffice';
+import { EventsWorkspace } from './EventsWorkspace';
+import { eventsService, EVENT_STATUS_LABELS, EVENT_TYPE_LABELS } from '../../services/eventsService';
 import { StatsCard } from '../design-system/StatsCard';
 import { Button } from '../design-system/Button';
 import { Badge } from '../design-system/Badge';
@@ -66,6 +69,7 @@ import { judgesAssignmentService } from '../../services/judgesAssignmentService'
 
 export type LeagueSubTab = 
   | 'overview' 
+  | 'events'
   | 'competitions'
   | 'planning'
   | 'competitions-bureau'
@@ -311,6 +315,8 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
   const [leagueCompetitions, setLeagueCompetitions] = useState<NationalCompetition[]>([]);
   const [competitionsLoading, setCompetitionsLoading] = useState<boolean>(true);
   const [compStatusFilter, setCompStatusFilter] = useState<'all' | 'live' | 'upcoming' | 'completed'>('all');
+  // Stage 2 — live count of judge operations awaiting league certification across the league's competitions
+  const [pendingApprovalCount, setPendingApprovalCount] = useState<number>(0);
 
   useEffect(() => {
     let mounted = true;
@@ -326,6 +332,37 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
     });
     return () => { mounted = false; };
   }, [activeLeagueId, currentLeague.shortName]);
+
+  // Stage 2 — recompute pending approvals whenever the competitions list changes
+  useEffect(() => {
+    let mounted = true;
+    const computePending = async () => {
+      try {
+        const { competitionsBureauService } = await import('../../services/competitionsBureauService');
+        const targets = (leagueCompetitions.length > 0 ? leagueCompetitions : []).slice(0, 6);
+        let count = 0;
+        for (const comp of targets) {
+          const disciplines = await competitionsBureauService.getCompetitionDisciplinesWithOperations(comp.id);
+          for (const disc of disciplines) {
+            for (const op of (disc.operations || [])) {
+              const st = op.lifecycleStatus;
+              if (st === 'sent' || st === 'received' || st === 'under_review') count++;
+            }
+          }
+        }
+        if (mounted) setPendingApprovalCount(count);
+      } catch {
+        if (mounted) setPendingApprovalCount(0);
+      }
+    };
+    computePending();
+    const handler = () => computePending();
+    if (typeof window !== 'undefined') window.addEventListener('pfp:competitions-changed', handler);
+    return () => {
+      mounted = false;
+      if (typeof window !== 'undefined') window.removeEventListener('pfp:competitions-changed', handler);
+    };
+  }, [leagueCompetitions]);
 
   // ── Modals State ──────────────────────────────────────────────────────────
   const [showAddClubModal, setShowAddClubModal] = useState(false);
@@ -824,6 +861,7 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
   // ── 8 Core Sub-Tabs Navigation List ───────────────────────────────────────
   const subTabsList: { id: LeagueSubTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string }[] = [
     { id: 'overview', label: 'لوحة القيادة', icon: Trophy },
+    { id: 'events', label: 'التظاهرات الرياضية', icon: CalendarDays, badge: String(eventsService.getStats(currentLeague.id).total) },
     { id: 'competitions', label: 'التظاهرات والمنافسات', icon: Calendar, badge: String(leagueCompetitions.length) },
     { id: 'planning', label: 'مكتب التخطيط (البرنامج)', icon: CheckSquare, badge: 'مدمج' },
     { id: 'competitions-bureau', label: 'مكتب المنافسات (النتائج)', icon: Flame, badge: 'مدمج' },
@@ -1004,19 +1042,73 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
                 icon={Award}
               />
               <div 
+                onClick={() => setActiveTab('events')}
+                className="cursor-pointer transition hover:scale-[1.02]"
+                title="الانتقال لإدارة التظاهرات الرياضية"
+              >
+                <StatsCard
+                  title="التظاهرات الرياضية"
+                  value={eventsService.getStats(currentLeague.id).total}
+                  change={`جارية الآن: ${eventsService.getStats(currentLeague.id).ongoing}`}
+                  isPositive={true}
+                  icon={CalendarDays}
+                />
+              </div>
+              <div 
                 onClick={() => setActiveTab('competitions-bureau')}
                 className="cursor-pointer transition hover:scale-[1.02]"
                 title="انتقال لمكتب المنافسات لاعتماد العمليات"
               >
                 <StatsCard
                   title="عمليات بانتظار الاعتماد"
-                  value={3}
+                  value={pendingApprovalCount}
                   change="مراجعة المحاضر ←"
-                  isPositive={false}
+                  isPositive={pendingApprovalCount === 0}
                   icon={Flame}
                 />
               </div>
             </div>
+
+            {/* Stage 2 — Live Events Strip (التظاهرات الجارية والمفتوحة) */}
+            {(() => {
+              const liveEvents = eventsService.getEventsSync(currentLeague.id).filter(e => e.status === 'ongoing' || e.status === 'open');
+              if (liveEvents.length === 0) return null;
+              return (
+                <div className="p-4 rounded-2xl bg-[var(--surface,#FFFFFF)] dark:bg-[var(--surface,#111A2B)] border border-[var(--border,#E3E8EF)] dark:border-[var(--border,#22304A)] shadow-sm">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-black text-[var(--ink,#0F1B2D)] dark:text-white flex items-center gap-1.5">
+                      <CalendarDays className="w-3.5 h-3.5 text-[var(--primary,#0B3A6F)]" />
+                      التظاهرات النشطة الآن
+                    </span>
+                    <button
+                      onClick={() => setActiveTab('events')}
+                      className="text-[11px] font-bold text-[var(--primary,#0B3A6F)] dark:text-cyan-400 hover:underline cursor-pointer"
+                    >
+                      إدارة التظاهرات ←
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {liveEvents.map(evt => (
+                      <div
+                        key={evt.id}
+                        onClick={() => setActiveTab('events')}
+                        className="p-3 rounded-xl bg-[var(--surface-2,#F8FAFC)] dark:bg-slate-900 border border-[var(--border,#E3E8EF)] dark:border-[var(--border,#22304A)] cursor-pointer hover:border-[var(--primary,#0B3A6F)] transition"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-black text-[var(--ink,#0F1B2D)] dark:text-white truncate">{evt.name}</span>
+                          <Badge variant={evt.status === 'ongoing' ? 'danger' : 'info'} size="sm" dot={evt.status === 'ongoing'}>
+                            {EVENT_STATUS_LABELS[evt.status]}
+                          </Badge>
+                        </div>
+                        <div className="text-[10px] text-[var(--ink-2,#51607A)] mt-1">
+                          {EVENT_TYPE_LABELS[evt.type]} • {evt.competitionsIds.length} منافسة • {evt.startDate}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Quick Centralized Bureaus Launcher (Phase C Highlights) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1280,6 +1372,23 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
         {/* ════════════════════════════════════════════════════════════════════
             2. TAB: COMPETITIONS DIRECTORY (دليل منافسات الرابطة)
         ════════════════════════════════════════════════════════════════════ */}
+        {/* ════════════════════════════════════════════════════════════════════════
+            0. TAB: EVENTS WORKSPACE (التظاهرات الرياضية — Stage 2)
+        ════════════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'events' && (
+          <EventsWorkspace
+            leagueId={currentLeague.id}
+            leagueName={currentLeague.name}
+            onFeedback={(type, text) => {
+              setFeedbackMsg({ type, text });
+              setTimeout(() => setFeedbackMsg(null), 4000);
+            }}
+          />
+        )}
+
+        {/* ════════════════════════════════════════════════════════════════════════
+            2. TAB: COMPETITIONS REGISTRY
+        ════════════════════════════════════════════════════════════════════════ */}
         {activeTab === 'competitions' && (
           <div className="space-y-6">
             <div className="p-6 rounded-2xl bg-[var(--surface,#FFFFFF)] dark:bg-[var(--surface,#111A2B)] border border-[var(--border,#E3E8EF)] dark:border-[var(--border,#22304A)] shadow-sm space-y-4">
@@ -1378,7 +1487,14 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
                               {comp.name}
                             </div>
                             <div className="text-[10px] text-[var(--ink-2,#51607A)]">
-                              الرابطة: {comp.leagueName || currentLeague.name}
+                              {comp.eventName ? (
+                                <span className="flex items-center gap-1 text-[var(--primary,#0B3A6F)] dark:text-cyan-300 font-bold">
+                                  <CalendarDays className="w-3 h-3" />
+                                  تظاهرة: {comp.eventName}
+                                </span>
+                              ) : (
+                                <span>الرابطة: {comp.leagueName || currentLeague.name}</span>
+                              )}
                             </div>
                           </td>
                           <td className="py-3 px-3 text-[var(--ink-2,#51607A)]">
