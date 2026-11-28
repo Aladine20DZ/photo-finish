@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { DESIGN_TOKENS, getStoredThemeMode, setThemeMode } from '../src/components/design-system/tokens';
 
 describe('Design System Track Pro (World Athletics Style) Tokens & Components', () => {
   beforeEach(() => {
@@ -26,32 +25,6 @@ describe('Design System Track Pro (World Athletics Style) Tokens & Components', 
     };
   });
 
-  it('contains all required World Athletics Track Pro CSS variables and design tokens in tokens.ts', () => {
-    expect(DESIGN_TOKENS.bg).toContain('#FFFFFF');
-    expect(DESIGN_TOKENS.surface).toContain('#FFFFFF');
-    expect(DESIGN_TOKENS.surfaceAlt).toContain('#F3F3F1');
-    expect(DESIGN_TOKENS.border).toContain('#DADAD6');
-    expect(DESIGN_TOKENS.borderStrong).toContain('#0A0A0A');
-    expect(DESIGN_TOKENS.ink).toContain('#0A0A0A');
-    expect(DESIGN_TOKENS.block).toContain('#0A0A0A');
-    expect(DESIGN_TOKENS.block2).toContain('#1C1C1A');
-    expect(DESIGN_TOKENS.accent).toContain('#E5321B');
-    expect(DESIGN_TOKENS.accentHover).toContain('#C42A16');
-    expect(DESIGN_TOKENS.accentSoft).toContain('#FDECE9');
-    expect(DESIGN_TOKENS.success).toContain('#0E7A3E');
-    expect(DESIGN_TOKENS.warning).toContain('#B26A00');
-    expect(DESIGN_TOKENS.danger).toContain('#B3261E');
-    expect(DESIGN_TOKENS.info).toContain('#0B5CAD');
-    expect(DESIGN_TOKENS.radius.sm).toContain('2px');
-    expect(DESIGN_TOKENS.radius.md).toContain('4px');
-    expect(DESIGN_TOKENS.radius.lg).toContain('6px');
-    expect(DESIGN_TOKENS.spacing[1]).toBe('4px');
-    expect(DESIGN_TOKENS.fontSizes.xs).toBe('12px');
-    expect(DESIGN_TOKENS.fontSizes['2xl']).toBe('28px');
-    expect(DESIGN_TOKENS.fontSizes['3xl']).toBe('40px');
-    expect(DESIGN_TOKENS.fontSizes['4xl']).toBe('64px');
-  });
-
   it('verifies World Athletics tokens are present in src/index.css', () => {
     const cssPath = path.resolve(__dirname, '../src/index.css');
     const cssContent = fs.readFileSync(cssPath, 'utf-8');
@@ -60,14 +33,6 @@ describe('Design System Track Pro (World Athletics Style) Tokens & Components', 
     expect(cssContent).toContain('--accent: #E5321B');
     expect(cssContent).toContain('--radius-sm: 2px');
     expect(cssContent).toContain('--border-strong: #0A0A0A');
-  });
-
-  it('handles light (default) and dark themes correctly in World Athletics style', () => {
-    expect(getStoredThemeMode()).toBe('light');
-    setThemeMode('dark');
-    expect(getStoredThemeMode()).toBe('dark');
-    setThemeMode('light');
-    expect(getStoredThemeMode()).toBe('light');
   });
 
   it('exposes all design system components including Card, RankBadge, StatusPill, PageHeader', async () => {
@@ -94,8 +59,6 @@ describe('Design System Track Pro (World Athletics Style) Tokens & Components', 
     expect(ds.SplitLayout).toBeDefined();
     expect(ds.Stepper).toBeDefined();
     expect(ds.Timeline).toBeDefined();
-    expect(ds.AdminDashboardLayout).toBeDefined();
-    expect(ds.PublicLayout).toBeDefined();
     expect(ds.GlassLoginPage).toBeDefined();
     expect(ds.DesignSystemShowcase).toBeDefined();
   }, 120000);

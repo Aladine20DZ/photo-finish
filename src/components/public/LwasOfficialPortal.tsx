@@ -44,6 +44,7 @@ import {
 } from '../../services/lwasService';
 import { NationalCompetition } from '../../services/competitionsService';
 import { AthleteCompetitionEntry } from '../../services/competitionEntriesService';
+import { LiveResultsTicker } from './LiveResultsTicker';
 
 export interface LwasOfficialPortalProps {
   onEnterFieldMode?: () => void;
@@ -218,6 +219,9 @@ export const LwasOfficialPortal: React.FC<LwasOfficialPortalProps> = ({
 
         </div>
       </div>
+
+      {/* شريط النتائج المعتمدة الحي — تُغذّيه مرحلة publish في دورة الحياة الموحدة (المرحلة 5) */}
+      <LiveResultsTicker />
 
       {/* ═══════════════════════════════════════════════════════════════════════════ */}
       {/* B. HERO SECTION (Olympic Athletic Energy & Official Identity)            */}

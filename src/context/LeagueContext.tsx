@@ -8,7 +8,7 @@
  * 4. Role-Based Access Control (RBAC) awareness.
  */
 
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { competitionsService, NationalCompetition } from '../services/competitionsService';
 import { portalAuthService, RegisteredLeague } from '../services/portalAuthService';
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
@@ -305,12 +305,4 @@ export const LeagueProvider: React.FC<LeagueProviderProps> = ({ children, initia
       {children}
     </LeagueContext.Provider>
   );
-};
-
-export const useLeagueContext = (): LeagueContextValue => {
-  const context = useContext(LeagueContext);
-  if (!context) {
-    throw new Error('useLeagueContext must be used within a LeagueProvider');
-  }
-  return context;
 };

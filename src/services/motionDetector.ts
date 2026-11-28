@@ -339,4 +339,3 @@ export class OpticalGateDetector {
 }
 
 export const opticalGateDetector = new OpticalGateDetector();
-export const motionDetector = opticalGateDetector;

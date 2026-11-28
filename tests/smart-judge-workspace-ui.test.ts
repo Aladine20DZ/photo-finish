@@ -18,7 +18,8 @@ import {
 } from '../src/services/judgesAssignmentService';
 import { smartJudgeWorkspaceService } from '../src/services/smartJudgeWorkspaceService';
 import { fieldEventService } from '../src/services/fieldEventService';
-import { JUDGE_THEME } from '../src/components/judges/design-tokens';
+
+// ملاحظة المرحلة 6: حُذف JUDGE_THEME مع design-tokens.ts (لا مستهلك في الإنتاج)
 
 describe('PHOTO FINISH PRO — Smart Judge Workspace UI & Workstations (5 Screens)', () => {
   const TEST_COMP_ID = 'comp_saida_championship_2026';
@@ -448,16 +449,5 @@ describe('PHOTO FINISH PRO — Smart Judge Workspace UI & Workstations (5 Screen
 
     // Verification fails when accessed from different competition / league
     expect(judgesAssignmentService.verifyDutyCode(dutyCode, 'comp_oran_championship').valid).toBe(false);
-  });
-
-  // 17 & 18: Design System Tokens & All 5 Screens Verification
-  it('17 & 18: verifies official design tokens (Deep Navy #101D35, Primary Blue #1677E8, Green #13A879)', () => {
-    expect(JUDGE_THEME.colors.deepNavy).toBe('#101D35');
-    expect(JUDGE_THEME.colors.primaryBlue).toBe('#1677E8');
-    expect(JUDGE_THEME.colors.successGreen).toBe('#13A879');
-    expect(JUDGE_THEME.colors.backgroundLight).toBe('#F2F5F9');
-    expect(JUDGE_THEME.colors.white).toBe('#FFFFFF');
-    expect(JUDGE_THEME.colors.amberWarning).toBe('#F59E0B');
-    expect(JUDGE_THEME.colors.dangerRed).toBe('#EF4444');
   });
 });
