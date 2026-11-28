@@ -20,6 +20,7 @@ import {
 import { checkpointStorage } from './checkpointStorage';
 import { NetworkPeerMessage } from '../types/race';
 import { devicePurgeArchiveService } from './devicePurgeArchiveService';
+import { syncQueueService } from './syncQueueService';
 
 export type SyncState = 'offline' | 'syncing' | 'synced' | 'has_pending';
 
@@ -37,11 +38,41 @@ class PassageSyncEngine {
   private currentJudge: AthleticsJudge | null = null;
   private currentDeviceId: string = '';
 
+  /**
+   * المرحلة 4 — توحيد المزامنة: خريطة (معرف رسالة الطابور الموحد → معرفات أحداث المرور).
+   * حدث المرور لا يُعلَّم "متزامناً" إلا بعد إقرار دفتر الخادم للرسالة الحاملة
+   * له (عبر syncQueueService.onBatchAcked) — لا مزيد من التعليم الصامت بعد البث.
+   */
+  private pendingAckByMsgId: Map<string, string[]> = new Map();
+
   constructor() {
     this.currentDeviceId = this.getOrCreateDeviceId();
     // فحص دوري لطابور المزامنة كل 4 ثوانٍ
     if (typeof window !== 'undefined') {
       this.flushTimer = setInterval(() => this.flushPendingQueue(), 4000);
+    }
+    // الإقرار الخادمي الموحد: عندما يؤكد دفتر الخادم رسالة (قبول أو تكرار)
+    // نعلّم أحداث المرور الحاملة لها متزامنة ونحدّث الواجهة
+    syncQueueService.onBatchAcked((msgIds) => this.handleServerAcks(msgIds));
+  }
+
+  private async handleServerAcks(msgIds: string[]): Promise<void> {
+    if (!msgIds.length) return;
+    const ackedEventIds: string[] = [];
+    for (const msgId of msgIds) {
+      const eventIds = this.pendingAckByMsgId.get(msgId);
+      if (eventIds) {
+        ackedEventIds.push(...eventIds);
+        this.pendingAckByMsgId.delete(msgId);
+      }
+    }
+    if (!ackedEventIds.length) return;
+    try {
+      await checkpointStorage.markPassagesSynced(ackedEventIds);
+      const remaining = await checkpointStorage.getPendingSyncQueue();
+      this.notifySyncState(remaining.length > 0 ? 'has_pending' : 'synced', remaining.length);
+    } catch {
+      /* الإقرار سيُعاد حسابه في الدورة القادمة */
     }
   }
 
@@ -66,6 +97,12 @@ class PassageSyncEngine {
   /** تعيين وسيط الشبكة لإرسال الرسائل */
   public attachNetwork(sender: (msg: NetworkPeerMessage) => void) {
     this.networkSender = sender;
+  }
+
+  /** فصل وسيط الشبكة (للاختبارات فقط) */
+  public detachNetworkForTest(): void {
+    this.networkSender = null;
+    this.pendingAckByMsgId.clear();
   }
 
   /** ضبط هوية الحكم الحالي للجهاز */
@@ -154,8 +191,11 @@ class PassageSyncEngine {
     await checkpointStorage.recordPassage(event);
     this.processedEventIds.add(event.id);
 
-    // 2. البث الشبكي الحي
-    this.broadcastPassageBatch([event]);
+    // 2. البث الشبكي الحي — البقاء في طابور "معلّق" حتى إقرار الخادم
+    const msgId = this.broadcastPassageBatch([event]);
+    if (msgId) {
+      this.pendingAckByMsgId.set(msgId, [event.id]);
+    }
 
     // 3. إعلام الواجهات المحلية
     this.notifyPassage(event);
@@ -163,12 +203,12 @@ class PassageSyncEngine {
     return { event, isDuplicate: !!existing };
   }
 
-  /** بث دفعة أحداث عبر الشبكة */
-  private broadcastPassageBatch(events: PassageEvent[]) {
-    if (!this.networkSender || !events.length) return;
+  /** بث دفعة أحداث عبر الشبكة — يعيد معرف رسالة الطابور الموحد (_msgId) إن وُلّد */
+  private broadcastPassageBatch(events: PassageEvent[]): string {
+    if (!this.networkSender || !events.length) return '';
 
     try {
-      this.networkSender({
+      const msg: any = {
         type: 'ATHLETICS_PASSAGE_BATCH',
         timestamp: Date.now(),
         senderTime: Date.now(),
@@ -177,9 +217,14 @@ class PassageSyncEngine {
           senderDeviceId: this.currentDeviceId,
           judge: this.currentJudge
         }
-      });
+      };
+      this.networkSender(msg);
+      // networkService.sendMessage يولّد _msgId لأنواع SYNC_WORTHY ويسجّل الرسالة
+      // في الطابور الموحد الدائم قبل الإرسال — نربط هنا المعرف بأحداث الدفعة
+      return String(msg._msgId || '');
     } catch (e) {
       console.warn('[SyncEngine] فشل البث الشبكي، محفوظ في الطابور:', e);
+      return '';
     }
   }
 
@@ -287,9 +332,17 @@ class PassageSyncEngine {
 
       if (this.networkSender) {
         this.notifySyncState('syncing', count);
-        this.broadcastPassageBatch(pending);
-        await checkpointStorage.markPassagesSynced(pending.map(p => p.id));
-        this.notifySyncState('synced', 0);
+        // المرحلة 4: البث فقط — التعليم "متزامن" يحدث عند إقرار دفتر الخادم
+        // (handleServerAcks عبر syncQueueService.onBatchAcked).
+        // إذا لم يولّد الناقل معرف رسالة (بيئات اختبار بناقل بدائي) نرجع
+        // مؤقتاً للسلوك القديم لتجنب علق الطابور للأبد.
+        const msgId = this.broadcastPassageBatch(pending);
+        if (msgId) {
+          this.pendingAckByMsgId.set(msgId, pending.map(p => p.id));
+        } else {
+          await checkpointStorage.markPassagesSynced(pending.map(p => p.id));
+          this.notifySyncState('synced', 0);
+        }
         return count;
       }
     } catch (e) {

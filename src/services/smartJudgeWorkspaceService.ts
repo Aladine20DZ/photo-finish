@@ -27,6 +27,7 @@ import {
   FieldAttempt, 
   VerticalHeightTrial 
 } from '../types/athletics';
+import { syncQueueService } from './syncQueueService';
 
 export interface OfflineAttemptQueueItem {
   id: string;
@@ -39,6 +40,14 @@ export interface OfflineAttemptQueueItem {
   timestamp: number;
   synced: boolean;
 }
+
+/**
+ * نوع الرسالة الخادمية لمحاولات الميدان — يُخزَّن في الطابور الدائم الموحد
+ * (photo_finish_sync_v1) ويُنقل إلى /api/sync/ingest مع إقرار خادمي (ack).
+ * المرحلة 4: لم يبقَ طابور شبحي — flushOfflineQueue ينقل فعلاً ولا يعلّم
+ * "متزامن" إلا بعد إقرار دفتر الخادم.
+ */
+export const FIELD_RESULT_SYNC_TYPE = 'FIELD_RESULT_SYNC';
 
 export interface WorkspaceSessionState {
   activeAssignment: JudgeAssignment | null;
@@ -221,16 +230,16 @@ export const SEED_THROWS_ATHLETES: FieldAthleteScore[] = [
 ];
 
 export class SmartJudgeWorkspaceService {
-  private offlineQueue: OfflineAttemptQueueItem[] = [];
   private listeners: Set<() => void> = new Set();
   private onlineStatus: boolean = typeof navigator !== 'undefined' ? navigator.onLine : true;
+  private legacyQueueMigrated = false;
 
   constructor() {
-    this.initQueue();
+    this.migrateLegacyQueue();
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => {
         this.onlineStatus = true;
-        this.flushOfflineQueue();
+        void this.flushOfflineQueue();
         this.notify();
       });
       window.addEventListener('offline', () => {
@@ -238,25 +247,50 @@ export class SmartJudgeWorkspaceService {
         this.notify();
       });
     }
+    // واجهة الميدان تتحدث تلقائياً عند أي إقرار/رصيد جديد من الطابور الموحد
+    syncQueueService.subscribe(() => this.notify());
   }
 
-  private initQueue(): void {
+  /**
+   * ترحيل صامت صديق للبيانات: طابور localStorage الشبحي القديم
+   * (pfp_judge_offline_queue_v1) كان يعلّم العناصر "متزامنة" دون إرسال.
+   * ننقل أي عنصر غير مُزامن إلى الطابور الموحد الدائم ثم نحذف المفتاح القديم.
+   */
+  public migrateLegacyQueue(force = false): void {
+    if (this.legacyQueueMigrated && !force) return;
     if (typeof localStorage === 'undefined') return;
     try {
       const stored = localStorage.getItem(STORAGE_OFFLINE_QUEUE_KEY);
-      if (stored) {
-        this.offlineQueue = JSON.parse(stored);
+      if (!stored) {
+        this.legacyQueueMigrated = true;
+        return;
       }
+      const legacy: OfflineAttemptQueueItem[] = JSON.parse(stored);
+      if (Array.isArray(legacy)) {
+        for (const item of legacy) {
+          if (item && !item.synced) {
+            syncQueueService.enqueue({
+              _msgId: `FRS-${item.id}`,
+              type: FIELD_RESULT_SYNC_TYPE,
+              payload: {
+                kind: item.type,
+                assignmentId: item.assignmentId,
+                disciplineId: item.disciplineId,
+                competitionId: item.competitionId,
+                athleteId: item.athleteId,
+                payload: item.payload,
+                timestamp: item.timestamp,
+                migratedFrom: 'pfp_judge_offline_queue_v1',
+              },
+            });
+          }
+        }
+      }
+      localStorage.removeItem(STORAGE_OFFLINE_QUEUE_KEY);
     } catch {
-      this.offlineQueue = [];
+      /* لا نُفشل الإقلاع بسبب ترحيل الشبح القديم */
     }
-  }
-
-  private persistQueue(): void {
-    if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(STORAGE_OFFLINE_QUEUE_KEY, JSON.stringify(this.offlineQueue));
-    } catch {}
+    this.legacyQueueMigrated = true;
   }
 
   public subscribe(fn: () => void): () => void {
@@ -273,7 +307,7 @@ export class SmartJudgeWorkspaceService {
   }
 
   public getPendingQueueCount(): number {
-    return this.offlineQueue.filter(item => !item.synced).length;
+    return syncQueueService.pendingByType(FIELD_RESULT_SYNC_TYPE);
   }
 
   public getLastSyncedTime(): string {
@@ -342,21 +376,22 @@ export class SmartJudgeWorkspaceService {
     attempt: FieldAttempt;
   }): Promise<FieldEventCompetition | null> {
     const queueId = `q_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
-    
-    // Save to offline queue first (Offline-First Guarantee)
-    const queueItem: OfflineAttemptQueueItem = {
-      id: queueId,
-      assignmentId: params.assignment.id,
-      disciplineId: params.assignment.disciplineId,
-      competitionId: params.assignment.competitionId,
-      athleteId: params.athleteId,
-      type: 'distance_attempt',
-      payload: params.attempt,
-      timestamp: Date.now(),
-      synced: this.onlineStatus
-    };
-    this.offlineQueue.push(queueItem);
-    this.persistQueue();
+
+    // المرحلة 4: التخزين الدائم في الطابور الموحد (IndexedDB) — يستمر عبر
+    // الإقلاعات الباردة ويُنقل إلى دفتر الخادم بإقرار (ack) لا بتعليم صامت.
+    syncQueueService.enqueue({
+      _msgId: `FRS-${queueId}`,
+      type: FIELD_RESULT_SYNC_TYPE,
+      payload: {
+        kind: 'distance_attempt',
+        assignmentId: params.assignment.id,
+        disciplineId: params.assignment.disciplineId,
+        competitionId: params.assignment.competitionId,
+        athleteId: params.athleteId,
+        payload: params.attempt,
+        timestamp: Date.now(),
+      },
+    });
 
     // Log judge activity
     judgesAssignmentService.logJudgeActivity({
@@ -406,20 +441,21 @@ export class SmartJudgeWorkspaceService {
     };
 
     const queueId = `q_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
-    
-    const queueItem: OfflineAttemptQueueItem = {
-      id: queueId,
-      assignmentId: params.assignment.id,
-      disciplineId: params.assignment.disciplineId,
-      competitionId: params.assignment.competitionId,
-      athleteId: params.athleteId,
-      type: 'vertical_trial',
-      payload: heightTrial,
-      timestamp: Date.now(),
-      synced: this.onlineStatus
-    };
-    this.offlineQueue.push(queueItem);
-    this.persistQueue();
+
+    // المرحلة 4: الطابور الموحد الدائم بإقرار خادمي (انظر recordDistanceAttempt)
+    syncQueueService.enqueue({
+      _msgId: `FRS-${queueId}`,
+      type: FIELD_RESULT_SYNC_TYPE,
+      payload: {
+        kind: 'vertical_trial',
+        assignmentId: params.assignment.id,
+        disciplineId: params.assignment.disciplineId,
+        competitionId: params.assignment.competitionId,
+        athleteId: params.athleteId,
+        payload: heightTrial,
+        timestamp: Date.now(),
+      },
+    });
 
     judgesAssignmentService.logJudgeActivity({
       competitionId: params.assignment.competitionId,
@@ -449,25 +485,24 @@ export class SmartJudgeWorkspaceService {
   }
 
   // ════════════════════════════════════════════════════════════════════════════
-  // 3. FLUSH OFFLINE QUEUE
+  // 3. FLUSH OFFLINE QUEUE — المرحلة 4: تدفق حقيقي نحو دفتر الخادم
   // ════════════════════════════════════════════════════════════════════════════
 
+  /**
+   * تدفق الطابور الموحد إلى /api/sync/ingest مع دفتر إلغاء تكرار خادمي.
+   * العناصر لا تُعتبر "متزامنة" إلا بعد قبول الخادم أو الإبلاغ عن تكرارها
+   * (نفس دلالات الإقرار التي يعمل بها طابور رسائل السباق) — لم يبقَ أي
+   * تعليم صامت بلا نقل.
+   */
   public async flushOfflineQueue(): Promise<{ syncedCount: number }> {
-    const pending = this.offlineQueue.filter(item => !item.synced);
-    if (pending.length === 0) return { syncedCount: 0 };
+    const res = await syncQueueService.flush(true);
+    const syncedCount = res.accepted + res.duplicates;
 
-    let synced = 0;
-    for (const item of pending) {
-      item.synced = true;
-      synced++;
-    }
-
-    this.persistQueue();
-    if (typeof localStorage !== 'undefined') {
+    if (syncedCount > 0 && typeof localStorage !== 'undefined') {
       localStorage.setItem(STORAGE_SYNCED_TIME_KEY, new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' }));
     }
     this.notify();
-    return { syncedCount: synced };
+    return { syncedCount };
   }
 
   // ════════════════════════════════════════════════════════════════════════════

@@ -25,6 +25,7 @@ export const SYNC_WORTHY_TYPES = new Set<string>([
   'ATHLETICS_COMPETITION_SYNC', 'ATHLETICS_CORRECTION', 'ATHLETICS_PASSAGE_BATCH', 'ATHLETICS_VIOLATION',
   'ATHLETICS_JUDGE_HEARTBEAT', 'PASS_OVERRIDE', 'RESULTS_LOCK_PUBLISH',
   'CROSSING_RECORDED', 'CROSSING_SYNC_BATCH',
+  'FIELD_RESULT_SYNC',
 ]);
 
 export interface QueuedMessage {
@@ -75,6 +76,7 @@ class SyncQueueService {
 
   private pullCallback: ((msg: NetworkPeerMessage) => void) | null = null;
   private listeners = new Set<() => void>();
+  private ackListeners = new Set<(ids: string[]) => void>();
   private lastBootstrapAt = 0;
 
   public roomCode = 'RACE-2026';
@@ -239,6 +241,25 @@ class SyncQueueService {
     return this.memQueue.length;
   }
 
+  /** عدد العناصر المعلّقة لنوع رسالة محدد (لشارات واجهة ميدان محددة) */
+  public pendingByType(type: string): number {
+    let n = 0;
+    for (const q of this.memQueue) {
+      if (q.type === type) n++;
+    }
+    return n;
+  }
+
+  /**
+   * الاشتراك في إشعارات الإقرار الخادمي — تُستدعى بمعرفات الرسائل (_msgId)
+   * التي أكّدها دفتر الخادم (قبول أو تكرار) وحُذفت من الطابور فعلياً.
+   * هذا هو المصدر الوحيد للحقيقة عند أي محرك يحتاج «متى أصبحت بياناتي متزامنة».
+   */
+  public onBatchAcked(cb: (ids: string[]) => void): () => void {
+    this.ackListeners.add(cb);
+    return () => this.ackListeners.delete(cb);
+  }
+
   public get apiBase(): string {
     try {
       return (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SYNC_API_URL) || '';
@@ -307,6 +328,10 @@ class SyncQueueService {
     this.memQueue = this.memQueue.filter(q => !removeSet.has(q.id));
     removable.forEach(id => this.queuedIds.delete(id));
     this.deletePersisted(removable);
+    // إشعار المحركات المشتركة بأن هذه المعرفات أصبحت «مؤكدة على الخادم»
+    this.ackListeners.forEach(fn => {
+      try { fn(removable); } catch { /* */ }
+    });
   }
 
   private async postIngest(batch: QueuedMessage[]): Promise<{
