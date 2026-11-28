@@ -66,7 +66,7 @@ export const NavShell: React.FC<NavShellProps> = ({
   onOpenAuthModal,
   onOpenManualTiming
 }) => {
-  const { lang, setLanguage } = useTranslation();
+  const { lang, setLanguage, t } = useTranslation();
   const isCloudOnline = isSupabaseConfigured();
   const [leagueSession, setLeagueSession] = useState<PortalSession | null>(() => portalAuthService.getSession('league'));
   const [coachSession, setCoachSession] = useState<PortalSession | null>(() => portalAuthService.getSession('coach'));
@@ -144,13 +144,13 @@ export const NavShell: React.FC<NavShellProps> = ({
 
   // عناصر شريط التنقل الرئيسي للواجهة العامة: الرئيسية، أوراق النتائج الرقمية، النتائج المعتمدة، المنافسات والرزنامة، النوادي والرياضيون، إدارة الرابطة
   const navItems: { id: NavTab; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { id: 'public', label: 'الرئيسية', icon: <Globe className="w-4 h-4" /> },
-    { id: 'sheets', label: 'أوراق النتائج الرقمية', icon: <FileSpreadsheet className="w-4 h-4 text-emerald-400" />, badge: 'FAA' },
-    { id: 'results', label: 'النتائج المعتمدة', icon: <Trophy className="w-4 h-4 text-amber-400" /> },
-    { id: 'competitions', label: 'المنافسات والرزنامة', icon: <Calendar className="w-4 h-4 text-emerald-400" /> },
-    { id: 'entries', label: 'النوادي والرياضيون', icon: <FileSpreadsheet className="w-4 h-4 text-cyan-400" /> },
-    { id: 'judge-dashboard', label: 'مساحة الحكم الميداني', icon: <Award className="w-4 h-4 text-amber-400" />, badge: 'PRO' },
-    { id: 'league', label: 'إدارة الرابطة', icon: <Shield className="w-4 h-4 text-teal-400" /> },
+    { id: 'public', label: t('nav_tab_public', 'الرئيسية'), icon: <Globe className="w-4 h-4" /> },
+    { id: 'sheets', label: t('nav_tab_sheets', 'أوراق النتائج الرقمية'), icon: <FileSpreadsheet className="w-4 h-4 text-emerald-400" />, badge: 'FAA' },
+    { id: 'results', label: t('nav_tab_results', 'النتائج المعتمدة'), icon: <Trophy className="w-4 h-4 text-amber-400" /> },
+    { id: 'competitions', label: t('nav_tab_competitions', 'المنافسات والرزنامة'), icon: <Calendar className="w-4 h-4 text-emerald-400" /> },
+    { id: 'entries', label: t('nav_tab_entries', 'النوادي والرياضيون'), icon: <FileSpreadsheet className="w-4 h-4 text-cyan-400" /> },
+    { id: 'judge-dashboard', label: t('nav_tab_judge_dashboard', 'مساحة الحكم الميداني'), icon: <Award className="w-4 h-4 text-amber-400" />, badge: 'PRO' },
+    { id: 'league', label: t('nav_tab_league', 'إدارة الرابطة'), icon: <Shield className="w-4 h-4 text-teal-400" /> },
   ];
 
   return (

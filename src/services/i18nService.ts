@@ -128,7 +128,50 @@ export const DICTIONARY: Translations = {
   export_csv: { ar: 'تصدير Excel CSV', fr: 'Exporter Excel CSV', en: 'Export Excel CSV' },
   filter: { ar: 'تصفية', fr: 'Filtrer', en: 'Filter' },
   live_badge: { ar: 'مباشر 🔴', fr: 'EN DIRECT 🔴', en: 'LIVE 🔴' },
-  certified_badge: { ar: 'معتمد رسمياً ⚖️', fr: 'Homologué Officiel ⚖️', en: 'Officially Certified ⚖️' }
+  certified_badge: { ar: 'معتمد رسمياً ⚖️', fr: 'Homologué Officiel ⚖️', en: 'Officially Certified ⚖️' },
+
+  // ─── المرحلة 8: مفاتيح الواجهة المشتركة (شريط التنقل، الحوارات، دورة الحياة) ───
+
+  // شريط التنقل الرئيسي (NavShell — يطابق مسارات /field و /portal)
+  nav_tab_public: { ar: 'الرئيسية', fr: 'Accueil', en: 'Home' },
+  nav_tab_sheets: { ar: 'أوراق النتائج الرقمية', fr: 'Feuilles de Résultats', en: 'Digital Result Sheets' },
+  nav_tab_results: { ar: 'النتائج المعتمدة', fr: 'Résultats Officiels', en: 'Official Results' },
+  nav_tab_competitions: { ar: 'المنافسات والرزنامة', fr: 'Compétitions & Calendrier', en: 'Competitions & Schedule' },
+  nav_tab_entries: { ar: 'النوادي والرياضيون', fr: 'Clubs & Athlètes', en: 'Clubs & Athletes' },
+  nav_tab_judge_dashboard: { ar: 'مساحة الحكم الميداني', fr: 'Espace Juge de Terrain', en: 'Field Judge Workspace' },
+  nav_tab_league: { ar: 'إدارة الرابطة', fr: 'Gestion de la Ligue', en: 'League Management' },
+  nav_open_gates: { ar: 'دخول البوابات 🔐', fr: 'Accès Portails 🔐', en: 'Portal Access 🔐' },
+  nav_manual_timing: { ar: 'توقيت يدوي', fr: 'Chrono Manuel', en: 'Manual Timing' },
+  nav_duty_code: { ar: 'كود المهمة 🔑', fr: 'Code de Mission 🔑', en: 'Duty Code 🔑' },
+
+  // حوار التأكيد الموحد (بديل window.confirm)
+  dialog_confirm_default: { ar: 'تأكيد', fr: 'Confirmer', en: 'Confirm' },
+  dialog_cancel_default: { ar: 'إلغاء', fr: 'Annuler', en: 'Cancel' },
+  dialog_confirm_delete: { ar: 'نعم، احذف', fr: 'Oui, supprimer', en: 'Yes, delete' },
+  dialog_title_confirm: { ar: 'تأكيد الإجراء', fr: 'Confirmer l’action', en: 'Confirm Action' },
+
+  // دورة حياة النتائج الموحدة (مرحلة 5 — المراحل القانونية الست)
+  lifecycle_draft: { ar: 'مسودة', fr: 'Brouillon', en: 'Draft' },
+  lifecycle_in_progress: { ar: 'قيد التحكيم', fr: 'En cours de jugement', en: 'In Progress' },
+  lifecycle_awaiting_certification: { ar: 'بانتظار الاعتماد', fr: 'En attente d’homologation', en: 'Awaiting Certification' },
+  lifecycle_official_certified: { ar: 'معتمد رسمياً', fr: 'Homologué officiellement', en: 'Officially Certified' },
+  lifecycle_published: { ar: 'منشور رسمياً', fr: 'Publié officiellement', en: 'Officially Published' },
+  lifecycle_rejected: { ar: 'مرفوض', fr: 'Rejeté', en: 'Rejected' },
+
+  // المزامنة الموحدة (مرحلة 4)
+  sync_pending_badge: { ar: 'عملية بانتظار المزامنة', fr: 'opération(s) en attente de synchronisation', en: 'operation(s) pending sync' },
+  sync_state_synced: { ar: 'متزامن', fr: 'Synchronisé', en: 'Synced' },
+  sync_state_pending: { ar: 'معلّق', fr: 'En attente', en: 'Pending' },
+  sync_state_syncing: { ar: 'جارٍ الإرسال', fr: 'Envoi en cours', en: 'Syncing' },
+
+  // أفعال متكررة في الشاشات الميدانية
+  action_certify: { ar: 'اعتماد رسمي', fr: 'Homologuer', en: 'Certify' },
+  action_reopen: { ar: 'إعادة الفتح', fr: 'Réouvrir', en: 'Reopen' },
+  action_publish: { ar: 'نشر رسمي', fr: 'Publier', en: 'Publish' },
+  action_export: { ar: 'تصدير', fr: 'Exporter', en: 'Export' },
+  action_copy: { ar: 'نسخ', fr: 'Copier', en: 'Copy' },
+  action_delete: { ar: 'حذف', fr: 'Supprimer', en: 'Delete' },
+  action_exit: { ar: 'المنصة الرئيسية', fr: 'Plateforme principale', en: 'Main Platform' }
 };
 
 const STORAGE_LANG_KEY = 'pfp_preferred_language_v1';

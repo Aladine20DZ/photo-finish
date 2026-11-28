@@ -12,6 +12,9 @@ import { AlertTriangle, HelpCircle } from 'lucide-react';
 import { ToastContainer, ToastItem } from './Toast';
 import { toast } from '../../services/toastService';
 import { confirmService, ConfirmRequest } from '../../services/confirmService';
+import { i18n } from '../../services/i18nService';
+
+const t = (key: string, fallback: string): string => i18n.t(key, fallback);
 
 export const GlobalToastHost: React.FC = () => {
   const [items, setItems] = useState<ToastItem[]>(() => toast.getItems());
@@ -103,14 +106,14 @@ export const GlobalConfirmHost: React.FC = () => {
                 : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/50'
             }`}
           >
-            {active.confirmLabel || 'تأكيد'}
+            {active.confirmLabel || t('dialog_confirm_default', 'تأكيد')}
           </button>
           <button
             type="button"
             onClick={() => answer(false)}
             className="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors cursor-pointer"
           >
-            {active.cancelLabel || 'إلغاء'}
+            {active.cancelLabel || t('dialog_cancel_default', 'إلغاء')}
           </button>
         </div>
       </div>
