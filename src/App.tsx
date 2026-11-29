@@ -63,6 +63,7 @@ import {
   LEAGUE_SUB_TABS,
 } from './routing/routeResolver';
 import { GlobalDialogsHost } from './components/design-system/GlobalDialogsHost';
+import { notificationService } from './services/notificationService';
 
 const DEFAULT_RUNNERS: Runner[] = [
   { id: 1, bib: 101, name: 'يوسف العبدلي', country: 'الجزائر 🇩🇿', lane: 1, color: '#EF4444', finishTime: 0, status: 'OK' },
@@ -1637,6 +1638,8 @@ const AppRoot: React.FC = () => {
   const [adminMode] = useState<boolean>(() => {
     try { return parseRoute(window.location).isAdminPortal; } catch { return false; }
   });
+  // ربط مركز الإشعارات بمصادره الحقيقية (دورة حياة النتائج، الطابور الدائم، الاتصال) — مرة واحدة
+  useEffect(() => { notificationService.boot(); }, []);
   return (
     <ErrorBoundary>
       <LeagueProvider>

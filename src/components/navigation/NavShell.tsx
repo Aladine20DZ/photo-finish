@@ -16,8 +16,6 @@ import {
   Globe, 
   Shield, 
   Timer, 
-  Cloud, 
-  Radio,
   Sun,
   Moon,
   Sunset,
@@ -30,11 +28,11 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useTranslation } from '../../services/i18nService';
-import { isSupabaseConfigured } from '../../services/supabaseClient';
 import { portalAuthService, PortalType, PortalSession } from '../../services/portalAuthService';
 import { competitionsService, NationalCompetition } from '../../services/competitionsService';
 import { themeService, ThemeName } from '../../services/themeService';
 import { leagueIdentity } from '../../config/leagueIdentity';
+import { NotificationCenter, ConnectionStatus } from './NotificationCenter';
 
 export type NavTab = 
   | 'public' 
@@ -69,7 +67,6 @@ export const NavShell: React.FC<NavShellProps> = ({
   onOpenManualTiming
 }) => {
   const { lang, setLanguage, t } = useTranslation();
-  const isCloudOnline = isSupabaseConfigured();
   const [leagueSession, setLeagueSession] = useState<PortalSession | null>(() => portalAuthService.getSession('league'));
   const [coachSession, setCoachSession] = useState<PortalSession | null>(() => portalAuthService.getSession('coach'));
 
@@ -223,27 +220,11 @@ export const NavShell: React.FC<NavShellProps> = ({
           {/* اليسار: مؤشر السحابة، التوقيت اليدوي، الثيم، الدخول واللغات */}
           <div className="flex items-center gap-2 shrink-0">
             
-            {/* حالة السحابة والاتصال */}
-            <div 
-              className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
-                isCloudOnline 
-                  ? 'bg-emerald-950/50 text-emerald-300 border-emerald-800/60' 
-                  : 'bg-amber-950/50 text-amber-300 border-amber-800/60'
-              }`}
-              title={isCloudOnline ? 'متصل بقاعدة بيانات Supabase السحابية' : 'يعمل بنمط الميدان المستقل P2P دون إنترنت'}
-            >
-              {isCloudOnline ? (
-                <>
-                  <Cloud className="w-3 h-3 text-emerald-400" />
-                  <span className="hidden sm:inline">السحابة متصلة</span>
-                </>
-              ) : (
-                <>
-                  <Radio className="w-3 h-3 text-amber-400 animate-pulse" />
-                  <span className="hidden sm:inline">أوفلاين محلي</span>
-                </>
-              )}
-            </div>
+            {/* حالة الاتصال الفعلية + الطابور الدائم (المرحلة 2) */}
+            <ConnectionStatus />
+
+            {/* مركز الإشعارات (المرحلة 2) */}
+            <NotificationCenter />
 
             {/* زر التوقيت اليدوي السريع (Image 4) */}
             {onOpenManualTiming && (

@@ -51,6 +51,7 @@ import { competitionsService, NationalCompetition } from '../../services/competi
 import { unifiedExportService, UnifiedExportPayload } from '../../services/unifiedExportService';
 import { PlanningBureauWorkspace } from '../planning/PlanningBureauWorkspace';
 import { CompetitionsBureauWorkspace } from '../competitions/CompetitionsBureauWorkspace';
+import { LeagueSidebar } from './LeagueSidebar';
 import { JudgesManagementOffice } from '../judges/JudgesManagementOffice';
 import { EventsWorkspace } from './EventsWorkspace';
 import { eventsService, EVENT_STATUS_LABELS, EVENT_TYPE_LABELS } from '../../services/eventsService';
@@ -873,10 +874,28 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg,#F4F6F9)] text-[var(--ink,#0F1B2D)] dark:bg-[var(--bg,#0B1220)] dark:text-[var(--ink,#E6EDF7)] p-4 sm:p-6 lg:p-8 relative" dir="rtl">
+    <div className="min-h-screen bg-[var(--bg,#F4F6FA)] text-[var(--ink,#172338)] dark:bg-[var(--bg,#0B1220)] dark:text-[var(--ink,#F2F5FA)] p-4 sm:p-6 lg:p-8 relative" dir="rtl">
       
+      {/* ── التخطيط الرسمي: قائمة جانبية (lg+) + محتوى — المرحلة 2 ───────── */}
+      <div className="max-w-[1400px] mx-auto flex gap-6 items-start">
+
+        {/* القائمة الجانبية الرسمية (سطح المكتب) — مجموعات سير العمل */}
+        <LeagueSidebar
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          badges={{
+            events: String(eventsService.getStats(currentLeague.id).total),
+            competitions: String(leagueCompetitions.length),
+            recycle_bin: recycleBinCount > 0 ? String(recycleBinCount) : undefined,
+          }}
+          className="hidden lg:block"
+        />
+
+        {/* العمود الرئيسي */}
+        <div className="flex-1 min-w-0">
+
       {/* ── HEADER STRIP (Track Pro Solid High-Contrast Architecture) ───────── */}
-      <div className="max-w-7xl mx-auto mb-6">
+      <div className="mb-6">
         <div className="bg-[var(--surface,#FFFFFF)] dark:bg-[var(--surface,#111A2B)] border border-[var(--border,#E3E8EF)] dark:border-[var(--border,#22304A)] rounded-2xl p-5 shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             
@@ -970,8 +989,8 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
             </div>
           )}
 
-          {/* ── 8 MODULES SUB-TABS NAVIGATION BAR ───────────────────────────── */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-4 mt-4 border-t border-[var(--border,#E3E8EF)] dark:border-[var(--border,#22304A)] no-scrollbar">
+          {/* ── تنقل الهاتف (قائمة جانبية على lg+ تحل مكانه) ───────────────────── */}
+          <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pt-4 mt-4 border-t border-[var(--border,#E3E8EF)] dark:border-[var(--border,#22304A)] no-scrollbar">
             {subTabsList.map(tab => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -1003,7 +1022,7 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
       </div>
 
       {/* ── SUB-TAB CONTENTS ───────────────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="space-y-6">
 
         {/* ════════════════════════════════════════════════════════════════════
             1. TAB: OVERVIEW / DASHBOARD V2
@@ -2866,6 +2885,8 @@ export const LeagueExecutiveSuite: React.FC<LeagueExecutiveSuiteProps> = ({
         )}
       </Modal>
 
+        </div>{/* /العمود الرئيسي */}
+      </div>{/* /حاوية flex (قائمة جانبية + محتوى) */}
     </div>
   );
 };
