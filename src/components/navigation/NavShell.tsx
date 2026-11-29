@@ -33,6 +33,8 @@ import { useTranslation } from '../../services/i18nService';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
 import { portalAuthService, PortalType, PortalSession } from '../../services/portalAuthService';
 import { competitionsService, NationalCompetition } from '../../services/competitionsService';
+import { themeService, ThemeName } from '../../services/themeService';
+import { leagueIdentity } from '../../config/leagueIdentity';
 
 export type NavTab = 
   | 'public' 
@@ -108,28 +110,16 @@ export const NavShell: React.FC<NavShellProps> = ({
     };
   }, []);
 
-  const [theme, setTheme] = useState<'dark' | 'sunlight' | 'light'>(() => {
-    try {
-      return (localStorage.getItem('photo_finish_theme') as any) || 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  // ═══ الثيم: المصدر الموحد themeService (المرحلة 1) — كانت حالة محلية معزولة ═══
+  const [theme, setTheme] = useState<ThemeName>(() => themeService.get());
 
-  useEffect(() => {
-    try {
-      const root = document.documentElement;
-      root.classList.remove('sunlight', 'light', 'dark');
-      if (theme === 'sunlight') root.classList.add('sunlight');
-      else if (theme === 'light') root.classList.add('light');
-      else root.classList.add('dark');
-      localStorage.setItem('photo_finish_theme', theme);
-    } catch {}
-  }, [theme]);
+  useEffect(() => themeService.subscribe(setTheme), []);
 
-  const cycleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'sunlight' : prev === 'sunlight' ? 'light' : 'dark');
-  };
+  const cycleTheme = () => { themeService.cycle(); };
+
+  // ═══ هوية الرابطة: المصدر الموحد leagueIdentity (المرحلة 1) — كانت جامدة ═══
+  const [identity, setIdentity] = useState(() => leagueIdentity.get());
+  useEffect(() => leagueIdentity.subscribe(setIdentity), []);
 
   // تحديث التوقيت الملائم للملعب
   useEffect(() => {
@@ -154,10 +144,10 @@ export const NavShell: React.FC<NavShellProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[var(--block,#0A0A0A)] text-white border-b-[3px] border-[var(--accent,#E5321B)] shadow-none transition-all" dir="rtl">
+    <header className="sticky top-0 z-50 bg-[var(--block,#101D35)] text-white border-b-[3px] border-[var(--accent,#F28C28)] shadow-none transition-all">
       
       {/* ═══ 1. الشريط الشرفي العلوي الرفيع (Top Utility / Live Ribbon) ═══ */}
-      <div className="bg-[#141413] border-b border-[#2E2E2B] text-[11px] font-semibold text-slate-300 py-1 px-3 sm:px-6">
+      <div className="bg-[var(--block-2,#1C2D4B)] border-b border-[var(--border,#E3E8EF)] text-[11px] font-semibold text-slate-300 py-1 px-3 sm:px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           
           {/* اليمين: مؤشر البث المباشر للبطولة والوقت الرسمي */}
@@ -175,13 +165,13 @@ export const NavShell: React.FC<NavShellProps> = ({
                 title="اضغط لتبديل المنافسة النشطة المعتمدة في النظام"
               >
                 <span className="text-amber-300 font-extrabold truncate max-w-[280px]">
-                  {activeCompetition?.name || 'البطولة الولائية لألعاب القوى - سعيدة 2026'}
+                  {activeCompetition?.name || t('nav_no_active_competition', 'لا توجد منافسة نشطة')}
                 </span>
                 <ChevronDown className="w-3 h-3 text-amber-400 shrink-0" />
               </button>
               <span className="text-slate-600">•</span>
               <span className="text-slate-400 truncate text-[10px]">
-                {activeCompetition?.venue || 'مضمار 13 أفريل 1958، سعيدة'}
+                {activeCompetition?.venue || identity.wilaya}
               </span>
 
               {/* القائمة المنسدلة لتبديل المنافسة النشطة */}
@@ -356,14 +346,14 @@ export const NavShell: React.FC<NavShellProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-black text-lg sm:text-xl tracking-wider text-white">
-                  رابطة ألعاب القوى سعيدة
+                  {identity.fullName}
                 </span>
                 <span className="px-1.5 py-0.5 text-[10px] font-black bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 rounded-md tracking-tight shadow">
-                  LWAS
+                  {identity.acronym}
                 </span>
               </div>
               <p className="text-[11px] text-emerald-400/90 font-bold truncate max-w-[320px]">
-                SAIDA ATHLETICS LEAGUE • المنصة الرقمية الرسمية
+                {identity.acronym} • {identity.tagline}
               </p>
             </div>
           </button>

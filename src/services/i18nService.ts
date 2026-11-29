@@ -140,6 +140,7 @@ export const DICTIONARY: Translations = {
   nav_tab_entries: { ar: 'النوادي والرياضيون', fr: 'Clubs & Athlètes', en: 'Clubs & Athletes' },
   nav_tab_judge_dashboard: { ar: 'مساحة الحكم الميداني', fr: 'Espace Juge de Terrain', en: 'Field Judge Workspace' },
   nav_tab_league: { ar: 'إدارة الرابطة', fr: 'Gestion de la Ligue', en: 'League Management' },
+  nav_no_active_competition: { ar: 'لا توجد منافسة نشطة', fr: 'Aucune compétition active', en: 'No active competition' },
   nav_open_gates: { ar: 'دخول البوابات 🔐', fr: 'Accès Portails 🔐', en: 'Portal Access 🔐' },
   nav_manual_timing: { ar: 'توقيت يدوي', fr: 'Chrono Manuel', en: 'Manual Timing' },
   nav_duty_code: { ar: 'كود المهمة 🔑', fr: 'Code de Mission 🔑', en: 'Duty Code 🔑' },

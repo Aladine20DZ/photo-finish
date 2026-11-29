@@ -1,52 +1,71 @@
 @import "tailwindcss";
 
-/* ربط متغير dark: بصنف .dark الذي يضبطه مبدّل الثيم داخل التطبيق (NavShell)
+/* الخطوط الذاتية المضيفة (IBM Plex Sans Arabic + Inter) — تعمل دون إنترنت عبر PWA */
+@import "./styles/fonts.css";
+
+/* ربط متغير dark: بصنف .dark الذي يضبطه مبدّل الثيم داخل التطبيق (themeService)
    — قبل هذا الإصلاح كانت 444 استفاده dark: تتبع إعداد نظام التشغيل بدل الثيم المختار */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  /* ═════════════════════════════════════════════════════════════════
-     نظام تصميم مضمار (Track Pro) بنمط World Athletics الدولي
-     World Athletics Athletic Federation Design Tokens
-     ═════════════════════════════════════════════════════════════════ */
+  /* ═══════════════════════════════════════════════════════════════
+     PHOTO FINISH PRO V2 — LWAS Design Tokens (الإصدار الرسمي)
+     الهوية: كحلي رياضي رسمي + أخضر تقني + برتقالي المنافسات
+     المصدر: MASTER PROMPT V2 — القسم الثالث (لوحة الألوان المعتمدة)
+     ملاحظة: أسماء المتغيرات محفوظة كما هي كي تتبنى كل الواجهات
+     الحالية الهوية الجديدة فوراً دون لمس 1,901 لوناً جامداً
+     ═══════════════════════════════════════════════════════════════ */
   :root {
-    /* الأسطح النظيفة الصلبة */
-    --bg: #FFFFFF;
+    /* الأسطح الرسمية النظيفة */
+    --bg: #F4F6FA;
     --surface: #FFFFFF;
-    --surface-alt: #F3F3F1;
-    --border: #DADAD6;
-    --border-strong: #0A0A0A;
-    
-    /* النصوص عالية التباين */
-    --ink: #0A0A0A;
-    --ink-2: #4A4A47;
-    --ink-3: #7C7C77;
+    --surface-alt: #EDF1F7;
+    --border: #E3E8EF;
+    --border-strong: #101D35;
+
+    /* النصوص الرسمية عالية الوضوح */
+    --ink: #172338;
+    --ink-2: #3E4C63;
+    --ink-3: #718096;
     --ink-inverse: #FFFFFF;
-    
-    /* الكتل السوداء الرياضية القوية */
-    --block: #0A0A0A;
-    --block-2: #1C1C1A;
-    
-    /* لون التمييز الوحيد: أحمر المضمار الجريء (Track Red) */
-    --accent: #E5321B;
-    --accent-hover: #C42A16;
-    --accent-soft: #FDECE9;
-    
-    /* الحالات الرياضية المعتمدة (مع نص وأيقونة دائماً) */
-    --success: #0E7A3E;
-    --warning: #B26A00;
-    --danger: #B3261E;
-    --info: #0B5CAD;
-    
-    /* الشكل: حواف حادة ورياضية صريحة */
-    --radius-sm: 2px;
-    --radius-md: 4px;
-    --radius-lg: 6px;
-    --radius-xl: 6px;
-    
-    /* الظلال: بدون ظلال عائمة ناعمة أو ضبابية */
-    --shadow-1: none;
-    --shadow-2: 0 2px 0 rgba(10, 10, 10, 0.12);
+
+    /* الكتل الكحلية الرسمية (الأساس الهوياتي) */
+    --block: #101D35;
+    --block-2: #1C2D4B;
+
+    /* العلامة التجارية — tokens الهوية المركزية (توثيق MASTER PROMPT) */
+    --brand-navy: #101D35;
+    --brand-navy-2: #1C2D4B;
+    --brand-green: #0B9B72;
+    --brand-green-soft: #E5F5EF;
+    --brand-orange: #F28C28;
+    --brand-blue: #2676D9;
+    --brand-red: #D94848;
+
+    /* لون التمييز التنافسي: برتقالي المنافسات (Competition Orange) */
+    --accent: #F28C28;
+    --accent-hover: #DB7A1B;
+    --accent-soft: #FEF0E0;
+    /* الأخضر التقني — الثانوي الرسمي للأزرار النشطة والنجاح */
+    --green: #0B9B72;
+    --green-hover: #0A8A65;
+    --green-soft: #E5F5EF;
+
+    /* الحالات الرسمية المعتمدة (مع نص وأيقونة دائماً) */
+    --success: #0B9B72;
+    --warning: #B45309;
+    --danger: #D94848;
+    --info: #2676D9;
+
+    /* الشكل: حواف عصرية أنيقة (أقل حدة من V1، أكثر انضباطاً من الزجاجية) */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 12px;
+
+    /* الظلال: ناعمة محدودة — بلا ثقل زجاجي */
+    --shadow-1: 0 1px 2px rgba(16, 29, 53, 0.06);
+    --shadow-2: 0 4px 14px rgba(16, 29, 53, 0.10);
 
     /* شبكة مسافات 4px Spacing Grid */
     --space-1: 4px;
@@ -60,7 +79,7 @@
     /* ربط المتغيرات الأساسية للتوافق الشامل والكامل */
     --primary: var(--block);
     --primary-hover: var(--block-2);
-    --primary-soft: var(--surface-alt);
+    --primary-soft: #E8EDF5;
     --surface-2: var(--surface-alt);
     --bg-from: var(--bg);
     --bg-via: var(--surface-alt);
@@ -84,40 +103,52 @@
     --muted: var(--surface-alt);
     --muted-foreground: var(--ink-2);
     --input: var(--border);
-    --ring: var(--accent);
+    --ring: var(--brand-blue);
   }
 
-  /* الثيم الداكن الرياضي (Dark Theme Option) بنفس أسماء الـ Tokens لتباين ليلي فائق */
+  /* الثيم الداكن الرسمي — ألوان MASTER PROMPT القسم الثالث (الوضع الداكن) */
   .dark, [data-theme="dark"] {
-    --bg: #0A0A0A;
-    --surface: #141413;
-    --surface-alt: #1C1C1A;
-    --border: #2E2E2B;
-    --border-strong: #F5F5F2;
-    
-    --ink: #F5F5F2;
-    --ink-2: #B3B3AD;
-    --ink-3: #7C7C77;
-    --ink-inverse: #0A0A0A;
-    
-    --block: #141413;
-    --block-2: #1C1C1A;
-    
-    --accent: #FF4A33;
-    --accent-hover: #E5321B;
-    --accent-soft: rgba(229, 50, 27, 0.15);
-    
-    --success: #15803D;
-    --warning: #D97706;
-    --danger: #DC2626;
-    --info: #0284C7;
-    
-    --shadow-1: none;
-    --shadow-2: 0 2px 0 rgba(0, 0, 0, 0.4);
+    --bg: #0B1220;
+    --surface: #131E30;
+    --surface-alt: #1A2940;
+    --border: #263650;
+    --border-strong: #F2F5FA;
 
-    --primary: #F5F5F2;
-    --primary-hover: #E5E5DF;
-    --primary-soft: #1C1C1A;
+    --ink: #F2F5FA;
+    --ink-2: #B7C3D6;
+    --ink-3: #7C8BA3;
+    --ink-inverse: #0B1220;
+
+    --block: #131E30;
+    --block-2: #1A2940;
+
+    /* الهوية في الداكن: نفس النسب بألوان أفتح للتباين الليلي */
+    --brand-navy: #131E30;
+    --brand-navy-2: #1A2940;
+    --brand-green: #18B985;
+    --brand-green-soft: rgba(24, 185, 133, 0.14);
+    --brand-orange: #F4A340;
+    --brand-blue: #3B8EEA;
+    --brand-red: #E56565;
+
+    --accent: #F4A340;
+    --accent-hover: #DB8B22;
+    --accent-soft: rgba(244, 163, 64, 0.14);
+    --green: #18B985;
+    --green-hover: #22C396;
+    --green-soft: rgba(24, 185, 133, 0.14);
+
+    --success: #18B985;
+    --warning: #E0A22E;
+    --danger: #E56565;
+    --info: #3B8EEA;
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.45);
+
+    --primary: #F2F5FA;
+    --primary-hover: #DDE4EF;
+    --primary-soft: #1A2940;
     --surface-2: var(--surface-alt);
     --bg-from: var(--bg);
     --bg-via: var(--surface-alt);
@@ -141,10 +172,11 @@
     --muted: var(--surface-alt);
     --muted-foreground: var(--ink-2);
     --input: var(--border);
-    --ring: var(--accent);
+    --ring: var(--brand-blue);
   }
 
-  /* ═══ الثيم الميداني الشمسي (Sunlight) — تباين نهاري عالٍ قابل للقراءة تحت الشمس المباشرة ═══ */
+  /* ═══ الثيم الميداني الشمسي (Sunlight) — تباين نهاري عالٍ قابل للقراءة تحت الشمس المباشرة
+     ثيم ميداني خاص: يبقى محمياً للقراءة تحت الشمس ولا يتبع هوية المكتب */
   .sunlight {
     --bg: #FFFDF7;
     --surface: #FFFFFF;
@@ -177,7 +209,8 @@
     --primary-soft: var(--surface-alt);
   }
 
-  /* خط مضمار المحلي Self-Hosted دون الحاجة لأي CDN خارجي */
+  /* الخطوط الرسمية الذاتية المضيفة — تعريفات الملفات الحقيقية في src/styles/fonts.css
+     هذا السطر خلفية احتياطية للأنظمة التي تملك الخط مثبتاً محلياً */
   @font-face {
     font-family: 'IBM Plex Sans Arabic';
     font-style: normal;
@@ -192,13 +225,18 @@
   }
 
   body {
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+    font-family: 'IBM Plex Sans Arabic', 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--ink);
     max-width: 100vw;
     margin: 0;
     padding: 0;
     transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  /* الواجهات اللاتينية النقية (أكواد/أرقام رسمية) — Inter */
+  .font-latin {
+    font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   }
 
   /* احترام تفضيل تقليل الحركة prefers-reduced-motion */
@@ -503,17 +541,74 @@
    ═══ معايير التباين الإلزامي للوضع النهاري الأنيق (Light Mode) ═══
    ═══════════════════════════════════════════════════════════════ */
 html.light {
-  background-color: #faf7f2;
-  color: #0f172a;
+  background-color: #F4F6FA;
+  color: #172338;
 }
 
 html.light body,
 html.light .min-h-screen {
-  background-color: #faf7f2 !important;
-  color: #0f172a !important;
+  background-color: #F4F6FA !important;
+  color: #172338 !important;
 }
 
 /* تحويل البطاقات والحاويات الداكنة إلى بيضاء نظيفة بحدود وظلال لطيفة */
+/* الأسطح الكحلية الجامدة (hex عشوائية في البوابة والميدان — نفس قائمة sunlight)
+   بدون هذه تظل مناطق البطل داكنة في الوضع النهاري (فجوة V1) */
+html.light [class*="bg-[#070C16]"],
+html.light [class*="bg-[#0B1220]"],
+html.light [class*="bg-[#09101C]"],
+html.light [class*="bg-[#09101D]"],
+html.light [class*="bg-[#050912]"],
+html.light [class*="bg-[#141413]"],
+html.light [class*="bg-[#101D35]"],
+html.light [class*="bg-[#0B1426]"],
+html.light [class*="bg-[#0B162B]"],
+html.light [class*="bg-[#0E172A]"],
+html.light [class*="bg-[#0A101D]"],
+html.light [class*="bg-[#1E1B2E]"],
+html.light [class*="hover:bg-[#16294a]"],
+html.light [class*="hover:bg-[#1E293B]"] {
+  background-color: #F4F6FA !important;
+}
+
+/* تدرجات البطل الداكنة تُستبدل بخلفية نهارية صلبة */
+html.light [class*="bg-gradient-to-b"][class*="from-[#0"],
+html.light [class*="bg-gradient-to-br"][class*="from-[#0"],
+html.light [class*="bg-gradient-to-tr"][class*="from-[#0"] {
+  background-image: none !important;
+  background-color: #F4F6FA !important;
+}
+
+/* النص الأبيض داخل الأسطح الكحلية المحوّلة يتحول لحبر داكن */
+html.light [class*="bg-[#101D35]"] [class*="text-white"],
+html.light [class*="bg-[#0B1426]"] [class*="text-white"],
+html.light [class*="bg-[#0B162B]"] [class*="text-white"],
+html.light [class*="bg-[#0E172A]"] [class*="text-white"],
+html.light [class*="bg-[#0A101D]"] [class*="text-white"],
+html.light [class*="bg-[#1E1B2E]"] [class*="text-white"],
+html.light [class*="bg-[#101D35]"][class*="text-white"],
+html.light [class*="bg-[#0B1426]"][class*="text-white"],
+html.light [class*="bg-[#0B162B]"][class*="text-white"],
+html.light [class*="bg-[#0E172A]"][class*="text-white"],
+html.light [class*="bg-[#0A101D]"][class*="text-white"],
+html.light [class*="bg-[#1E1B2E]"][class*="text-white"] {
+  color: #172338 !important;
+}
+
+/* شارات التراكب السوداء فوق الرسوم: نصوصها تبقى فاتحة */
+html.light [class*="bg-black/70"] [class*="text-slate-"],
+html.light [class*="bg-black/80"] [class*="text-slate-"],
+html.light [class*="bg-black/70"][class*="text-slate-"],
+html.light [class*="bg-black/80"][class*="text-slate-"] {
+  color: #3E4C63 !important;
+}
+html.light [class*="bg-black/70"] [class*="text-white"],
+html.light [class*="bg-black/80"] [class*="text-white"],
+html.light [class*="bg-black/70"][class*="text-white"],
+html.light [class*="bg-black/80"][class*="text-white"] {
+  color: #ffffff !important;
+}
+
 html.light [class*="bg-slate-950"],
 html.light [class*="bg-slate-900"],
 html.light [class*="bg-slate-850"] {

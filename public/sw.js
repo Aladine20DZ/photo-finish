@@ -9,7 +9,7 @@
  * ملاحظة: لا يتم اعتراض اتصالات WS/MQTT/WebRTC — التوقيت الحي يعمل دائماً عبر الشبكة.
  */
 
-const CACHE_VERSION = 'photo-finish-v1.0.0';
+const CACHE_VERSION = 'photo-finish-v2.1.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -23,6 +23,19 @@ const PRECACHE_URLS = [
   '/sounds/starter_gun_shot.wav',
   '/sounds/son_depart_2.mp3',
   '/sounds/sond_depart.mp3',
+  // الخطوط الذاتية المضيفة (المرحلة 1 — Design System): عمل كامل دون إنترنت
+  '/fonts/ibm-plex-sans-arabic-400-arabic.woff2',
+  '/fonts/ibm-plex-sans-arabic-400-latin.woff2',
+  '/fonts/ibm-plex-sans-arabic-500-arabic.woff2',
+  '/fonts/ibm-plex-sans-arabic-500-latin.woff2',
+  '/fonts/ibm-plex-sans-arabic-600-arabic.woff2',
+  '/fonts/ibm-plex-sans-arabic-600-latin.woff2',
+  '/fonts/ibm-plex-sans-arabic-700-arabic.woff2',
+  '/fonts/ibm-plex-sans-arabic-700-latin.woff2',
+  '/fonts/inter-400-latin.woff2',
+  '/fonts/inter-500-latin.woff2',
+  '/fonts/inter-600-latin.woff2',
+  '/fonts/inter-700-latin.woff2',
 ];
 
 // ─── التثبيت: تخزين مسبق لكل الأصول الحرجة ───

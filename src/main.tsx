@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+// تهيئة الثيم فوراً قبل أول رسم — يحمي من وميض ثيم خاطئ (FOUC) في كل المساحات بما فيها الميدان
+import "./services/themeService";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(
